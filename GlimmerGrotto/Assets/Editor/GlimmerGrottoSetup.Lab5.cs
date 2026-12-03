@@ -187,17 +187,48 @@ public static partial class GlimmerGrottoSetup
     // Tilemap Collider 2D karo değişikliklerini normalde karenin sonunda işler; araç ise sahneyi aynı
     // karede kaydeder. Şekilleri şimdi üretmezsek sahneye eski şekil yazılır: silinen kaya görünmez
     // bir zemin olarak kalır, yeni merdiven ya da mantar çarpışmaz.
+    [MenuItem("Glimmer Grotto/Çarpışmaları yenile", true)]
+    static bool CanRebuildColliders() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+    // Görünmeyen bir karo hâlâ çarpışıyorsa (ya da görünen çarpışmıyorsa): açık sahnedeki bütün
+    // tilemap collider'larını yeniden kurar ve sahneyi kaydeder.
+    [MenuItem("Glimmer Grotto/Çarpışmaları yenile")]
+    public static void RebuildAllTilemapColliders()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        int count = 0;
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (TilemapCollider2D tileCollider in root.GetComponentsInChildren<TilemapCollider2D>(true))
+            {
+                tileCollider.GetComponent<Tilemap>().RefreshAllTiles();
+                RebuildTilemapColliders(tileCollider.gameObject);
+                count++;
+            }
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        EditorUtility.DisplayDialog("Glimmer Grotto", count + " tilemap'in çarpışma şekli yeniden kuruldu ve sahne kaydedildi.", "Tamam");
+    }
+
+    // Kapatıp açmak bileşenin şekillerini sıfırdan kurdurur (Inspector'da kutuyu kaldırıp işaretlemekle aynı);
+    // daha önce kaydedilmiş eski bir şekil de böylece silinir.
     static void RebuildTilemapColliders(GameObject tilemapObject)
     {
         var tileCollider = tilemapObject.GetComponent<TilemapCollider2D>();
         if (tileCollider != null)
         {
+            tileCollider.enabled = false;
+            tileCollider.enabled = true;
             tileCollider.ProcessTilemapChanges();
         }
         var composite = tilemapObject.GetComponent<CompositeCollider2D>();
         if (composite != null)
         {
+            composite.enabled = false;
+            composite.enabled = true;
             composite.GenerateGeometry();
+            EditorUtility.SetDirty(composite);
         }
     }
 
