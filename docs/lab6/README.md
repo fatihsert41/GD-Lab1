@@ -1,0 +1,52 @@
+# Lab 6 — Glimmer Grotto, part 5
+
+Fizik malzemeleri, devriye gezen bir düşman ve yakalanma. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 5'in devamı).
+
+Menü **Glimmer Grotto → 5. Lab 6'yı kur** (önce 1-4. adımlar çalışmış olmalı). Araç aşama aşama büyür:
+her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kurar.
+
+## Aşamalar
+
+| Aşama | Kılavuz | Ne eklendi |
+| ----- | ------- | ---------- |
+| 1 | Part 1 | Mantar, Bouncing tilemap'i, çukur, Bouncy ve Slippery malzemeleri |
+
+## Neler yapıldı
+
+| Part | Ne | Nerede |
+| ---- | -- | ------ |
+| 1 | `Mushroom.png` (Pixels Per Unit 32, Point); **Custom Physics Shape** şapkanın üstünü izler, sonra dümdüz tabana iner | `Assets/Sprites` |
+| 1 | Mantar karosu `Assets/Tiles/Mushroom.asset`, MainPalette'te merdivenin yanında | MainPalette |
+| 1 | **Bouncing** tilemap'i: layer **Bouncing** (User Layer 10), sorting layer **Platforms**; Tilemap Collider 2D (Material **Bouncy**, composite yok), Rigidbody 2D **Static** | Level1 |
+| 1 | Çukur: sağdaki merdivenin sağında 2 karo geniş, 5 karo derin (Fatih zıplayarak çıkamaz); dibinde iki mantar | Level1 |
+| 1 | **Bouncy** (Friction 0.4, Bounciness **1.2**), **Slippery** (Friction **0**, Bounciness 0); combine modları varsayılan | `Assets/Materials` |
+| 1 | Slippery Fatih'in Capsule Collider 2D'sinde; matriste Background–Bouncing kutusu boş | prefab, Physics 2D |
+
+Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6 karelik pembe damla),
+**player_purple_12** = `SPA_Player_Bronze_12` (sırtüstü, bacaklar havada), **mushroom.png** = `Mushroom.png`.
+
+### Katmanlar
+
+| User Layer | Ad | Kim |
+| ---------- | -- | --- |
+| 6 | Ground | Platforms |
+| 7 | Climbing | Climbing tilemap'i |
+| 8 | Player | Fatih |
+| 9 | Background | Background tilemap'i (hiçbir şeyle çarpışmaz) |
+| 10 | Bouncing | Bouncing tilemap'i |
+
+Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, Player.
+
+## Deneme
+
+1. `git pull`, Unity'de projeyi aç, derlemenin bitmesini bekle (Console'da kırmızı hata olmamalı).
+1. Menüden **Glimmer Grotto → 5. Lab 6'yı kur**.
+1. **Play**, Game'e tıkla:
+   - Sağdaki merdivenin sağındaki **çukura** düş: mantarlar Fatih'i her seferinde biraz daha yükseğe atar; A/D ile çıkar.
+   - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
+
+## Tamamlama listesi
+
+- [x] Bouncing (layer Bouncing, sorting layer Platforms) fizik şekilli mantarlar taşır; Tilemap Collider 2D'de Bouncy (1.2); Fatih sekiyor
+- [x] Fatih'in kapsülünde Slippery (Friction 0): duvarlardan kayar
+- [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
