@@ -20,7 +20,8 @@ public class PlayerMovement : MonoBehaviour
     Vector2 moveInput;               // the latest value of the Move action
     Rigidbody2D body;                // moves Fatih; gravity acts on it
     Animator animator;               // plays Idling, Running or Climbing
-    CapsuleCollider2D bodyCollider;  // Fatih's collider: what is he touching?
+    CapsuleCollider2D bodyCollider;  // Fatih's body: what he bumps into
+    BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
     int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
     int climbingMask;                // the Climbing layer as a layer mask
     float gravityScaleAtStart;       // Fatih's own Gravity Scale, from the Inspector
@@ -30,6 +31,7 @@ public class PlayerMovement : MonoBehaviour
         body = GetComponent<Rigidbody2D>();         // look it up once and keep it
         animator = GetComponent<Animator>();
         bodyCollider = GetComponent<CapsuleCollider2D>();
+        feetCollider = GetComponent<BoxCollider2D>();   // his only Box Collider 2D
         groundMask = LayerMask.GetMask("Ground");   // look the layer up once
         climbingMask = LayerMask.GetMask("Climbing");
         gravityScaleAtStart = body.gravityScale;    // before any ladder changes it
@@ -53,8 +55,8 @@ public class PlayerMovement : MonoBehaviour
     // Player Input sends this message when the Jump button is pressed.
     void OnJump(InputValue value)
     {
-        // Not touching the Ground layer? Then leave the method: no jump.
-        if (!bodyCollider.IsTouchingLayers(groundMask)) return;
+        // Feet not on the Ground layer? Then leave the method: no jump.
+        if (!feetCollider.IsTouchingLayers(groundMask)) return;
 
         if (value.isPressed)
         {
@@ -87,9 +89,9 @@ public class PlayerMovement : MonoBehaviour
 
     void ClimbLadder()
     {
-        // Not touching anything on the Climbing layer? Then this is not a ladder:
+        // Feet not on anything of the Climbing layer? Then this is not a ladder:
         // give Fatih his normal gravity back and leave the method.
-        if (!bodyCollider.IsTouchingLayers(climbingMask))
+        if (!feetCollider.IsTouchingLayers(climbingMask))
         {
             body.gravityScale = gravityScaleAtStart;
             animator.SetBool(IsClimbingHash, false);   // off the ladder: not climbing
