@@ -436,12 +436,23 @@ public static partial class GlimmerGrottoSetup
     }
 
     // Sorting layer'ı listede "before" katmanının hemen önüne ekler (yani onun arkasında çizilir).
+    // Not: Unity açıkken eklenen sorting layer bazen ancak editör yeniden açılınca listede görünür.
+    // Bu yüzden gereken katmanlar ProjectSettings/TagManager.asset'te hazır gelir; bu yalnızca yedek yol.
     static bool EnsureSortingLayerBefore(string name, string before)
     {
-        if (!SortingLayer.layers.Any(l => l.name == name))
+        if (SortingLayer.layers.Any(l => l.name == name))
         {
-            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
-            SerializedProperty layers = tagManager.FindProperty("m_SortingLayers");
+            return true;
+        }
+        var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        SerializedProperty layers = tagManager.FindProperty("m_SortingLayers");
+        bool written = false;
+        for (int i = 0; i < layers.arraySize; i++)
+        {
+            written |= layers.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue == name;
+        }
+        if (!written)
+        {
             int index = layers.arraySize;
             for (int i = 0; i < layers.arraySize; i++)
             {
@@ -456,14 +467,16 @@ public static partial class GlimmerGrottoSetup
             layer.FindPropertyRelative("name").stringValue = name;
             layer.FindPropertyRelative("uniqueID").intValue = StableId(name);   // benzersiz, sıfır olmayan kimlik
             tagManager.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
         if (SortingLayer.layers.Any(l => l.name == name))
         {
             return true;
         }
+        // Ayarlara yazıldı ama Unity listeyi henüz yenilemedi: o adla çizilen nesne görünmez kalırdı.
         EditorUtility.DisplayDialog("Glimmer Grotto",
-            name + " sorting layer'ı eklenemedi. Tags and Layers > Sorting Layers altında " + before +
-            " katmanının hemen üstüne '" + name + "' ekleyip aracı tekrar çalıştır.", "Tamam");
+            "'" + name + "' sorting layer'ı ayarlara yazıldı ama Unity listeyi henüz yenilemedi.\n\n" +
+            "Unity'yi kapatıp yeniden aç, sonra bu menüyü tekrar çalıştır.", "Tamam");
         return false;
     }
 
