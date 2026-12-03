@@ -16,6 +16,8 @@ using UnityEngine.Tilemaps;
 //   Part 2: Fatih'in kapsülü kendisi kadar geniş; ayaklarında daha dar bir Box Collider 2D
 //   Part 3: Gloop (Enemy): Sprite Renderer (SPA_Enemy_Right_Red_0, sorting layer Enemy),
 //           Kinematic Rigidbody 2D, Capsule Collider 2D, Gloop klibi ve controller'ı
+//   Part 4: EnemyMovement (Move Speed 1), kenar sensörü (trigger Box Collider 2D),
+//           Enemy layer'ı; matriste Enemy yalnızca Ground, Player ve Enemy ile çarpışır
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -28,6 +30,7 @@ public static partial class GlimmerGrottoSetup
     const string EnemyName = "Gloop (Enemy)";
     const string EnemySortingLayer = "Enemy";
     const string GloopControllerPath = "Assets/Animations/Gloop.controller";
+    const int EnemyLayerIndex = 11;
 
     // Çukur: sağ merdivenin dayandığı zeminin sağında, iki sütun, beş karo derin.
     // Fatih zıplayarak (yaklaşık 3,7 karo) çıkamaz; dipteki mantarlar onu fırlatır.
@@ -114,6 +117,13 @@ public static partial class GlimmerGrottoSetup
         System.Func<int, Sprite> enemyFrame = i => enemySprites[EnemySheet + "_" + i];
         AnimatorController gloopController = MakeGloopController(enemyFrame);   // Part 3.2
 
+        // Part 4.3: Enemy layer'ı; yalnızca Ground (sensör), Player (gövde) ve Enemy ile çarpışır
+        if (!EnsureLayer(EnemyLayerIndex, "Enemy"))
+        {
+            return;
+        }
+        SetLayerCollisions(EnemyLayerIndex, GroundLayerIndex, PlayerLayerIndex, EnemyLayerIndex);
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject platforms = Find(scene, "Platforms");
@@ -128,6 +138,7 @@ public static partial class GlimmerGrottoSetup
 
         BuildBouncing(scene, grid.transform, platforms.GetComponent<Tilemap>(), mushroomTile, bouncy);   // Part 1
         GameObject gloop = BuildGloop(scene, enemyFrame(0), gloopController);   // Part 3
+        AddPatrol(gloop);   // Part 4
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -143,7 +154,7 @@ public static partial class GlimmerGrottoSetup
                 "Bir duvara koş: Fatih yapışmaz, kayar." +
                 " Duvara yaslanıp Space'e bas: zıplamaz." +
                 "\n\nGloop soldaki merdivenin çıktığı platformda" +
-                " yerinde zıplar." +
+                " devriye gezer, kenarlarda döner." +
                 "",
                 "Tamam");
         }
@@ -249,5 +260,38 @@ public static partial class GlimmerGrottoSetup
 
         gloop.AddComponent<Animator>().runtimeAnimatorController = controller;
         return gloop;
+    }
+
+    // ---------------------------------------------------------------- Part 4
+
+    static void AddPatrol(GameObject gloop)
+    {
+        gloop.layer = EnemyLayerIndex;
+
+        // Kenar sensörü: ön kenarda ince dik bir şerit; ortadan aşağı, zeminin içine uzanır
+        var sensor = gloop.AddComponent<BoxCollider2D>();
+        sensor.isTrigger = true;   // kapsülde değil, kutuda
+        sensor.size = new Vector2(0.125f, 0.85f);
+        sensor.offset = new Vector2(0.4f, -0.425f);
+
+        var movement = new SerializedObject(gloop.AddComponent<EnemyMovement>());
+        movement.FindProperty("moveSpeed").floatValue = 1f;
+        movement.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Layer Collision Matrix: bu layer yalnızca verilen layer'larla çarpışır (satır ve sütun)
+    static void SetLayerCollisions(int layer, params int[] allowed)
+    {
+        var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0]);
+        SerializedProperty matrix = settings.FindProperty("m_LayerCollisionMatrix");
+        SerializedProperty own = matrix.GetArrayElementAtIndex(layer);
+        for (int i = 0; i < matrix.arraySize; i++)
+        {
+            bool on = allowed.Contains(i);
+            SerializedProperty row = matrix.GetArrayElementAtIndex(i);
+            row.uintValue = on ? row.uintValue | (1u << layer) : row.uintValue & ~(1u << layer);
+            own.uintValue = on ? own.uintValue | (1u << i) : own.uintValue & ~(1u << i);
+        }
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 }
