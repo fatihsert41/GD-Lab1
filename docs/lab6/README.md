@@ -10,6 +10,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | Aşama | Kılavuz | Ne eklendi |
 | ----- | ------- | ---------- |
 | 1 | Part 1 | Mantar, Bouncing tilemap'i, çukur, Bouncy ve Slippery malzemeleri |
+| 2 | Part 2 | Ayaklar: ikinci collider; zıplama ve tırmanma ayaklara sorar |
 
 ## Neler yapıldı
 
@@ -21,6 +22,8 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 1 | Çukur: sağdaki merdivenin sağında 2 karo geniş, 5 karo derin (Fatih zıplayarak çıkamaz); dibinde iki mantar | Level1 |
 | 1 | **Bouncy** (Friction 0.4, Bounciness **1.2**), **Slippery** (Friction **0**, Bounciness 0); combine modları varsayılan | `Assets/Materials` |
 | 1 | Slippery Fatih'in Capsule Collider 2D'sinde; matriste Background–Bouncing kutusu boş | prefab, Physics 2D |
+| 2 | Kapsül Fatih kadar geniş (22 piksel = 0.6875); ayaklarda **Box Collider 2D** (18 × 3 piksel, alt kenarı kapsülün tabanıyla aynı hizada), Material Slippery | prefab |
+| 2 | `feetCollider`: `OnJump` ve `ClimbLadder` artık ayaklara sorar; duvara yaslanınca zıplanmaz | PlayerMovement |
 
 Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6 karelik pembe damla),
 **player_purple_12** = `SPA_Player_Bronze_12` (sırtüstü, bacaklar havada), **mushroom.png** = `Mushroom.png`.
@@ -44,9 +47,11 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 1. **Play**, Game'e tıkla:
    - Sağdaki merdivenin sağındaki **çukura** düş: mantarlar Fatih'i her seferinde biraz daha yükseğe atar; A/D ile çıkar.
    - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
+   - Duvara yaslanıp **Space**'e bas: zıplamaz. Zeminde zıplar, merdivenler eskisi gibi çalışır.
 
 ## Tamamlama listesi
 
 - [x] Bouncing (layer Bouncing, sorting layer Platforms) fizik şekilli mantarlar taşır; Tilemap Collider 2D'de Bouncy (1.2); Fatih sekiyor
-- [x] Fatih'in kapsülünde Slippery (Friction 0): duvarlardan kayar
+- [x] Fatih'in kapsülünde ve ayaklarında Slippery (Friction 0): duvarlardan kayar
+- [x] Zıplama ve tırmanma ayaklarla: duvardan zıplama yok
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
