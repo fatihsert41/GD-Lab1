@@ -178,9 +178,27 @@ public static partial class GlimmerGrottoSetup
         tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;   // her merdiven tek şekil
         composite.isTrigger = true;                                           // içinden geçilir, temas yine sayılır
         composite.geometryType = CompositeCollider2D.GeometryType.Polygons;   // içi dolu: ortada da sayılır
+        RebuildTilemapColliders(climbing.gameObject);
 
         // Işık yeni Climbing sorting layer'ını da aydınlatsın (yoksa merdiven siyah görünür)
         LightAllSortingLayers(Find(scene, "Global Light 2D"));
+    }
+
+    // Tilemap Collider 2D karo değişikliklerini normalde karenin sonunda işler; araç ise sahneyi aynı
+    // karede kaydeder. Şekilleri şimdi üretmezsek sahneye eski şekil yazılır: silinen kaya görünmez
+    // bir zemin olarak kalır, yeni merdiven ya da mantar çarpışmaz.
+    static void RebuildTilemapColliders(GameObject tilemapObject)
+    {
+        var tileCollider = tilemapObject.GetComponent<TilemapCollider2D>();
+        if (tileCollider != null)
+        {
+            tileCollider.ProcessTilemapChanges();
+        }
+        var composite = tilemapObject.GetComponent<CompositeCollider2D>();
+        if (composite != null)
+        {
+            composite.GenerateGeometry();
+        }
     }
 
     // Sprite Editor > Custom Physics Shape ile aynı: tek sprite'a elle çizilmiş bir şekil.
