@@ -18,6 +18,8 @@ using UnityEngine.Tilemaps;
 //           Kinematic Rigidbody 2D, Capsule Collider 2D, Gloop klibi ve controller'ı
 //   Part 4: EnemyMovement (Move Speed 1), kenar sensörü (trigger Box Collider 2D),
 //           Enemy layer'ı; matriste Enemy yalnızca Ground, Player ve Enemy ile çarpışır
+//   Part 6: dying trigger'ı, Dying durumu (SPA_Player_Bronze_12), Any State -> Dying;
+//           Death Kick (10, 20)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -100,6 +102,11 @@ public static partial class GlimmerGrottoSetup
             feet.size = new Vector2(0.5625f, 0.09375f);          // 18 x 3 piksel
             feet.offset = new Vector2(-0.03125f, -0.453125f);    // alt kenarı kapsülün tabanıyla aynı hizada
             feet.sharedMaterial = slippery;
+
+            // Part 6.3: son hız
+            var movement = new SerializedObject(root.GetComponent<PlayerMovement>());
+            movement.FindProperty("deathKick").vector2Value = new Vector2(10f, 20f);
+            movement.ApplyModifiedPropertiesWithoutUndo();
         });
 
         // Part 3.1: Enemy sorting layer'ı Climbing ile Player arasına
@@ -123,6 +130,9 @@ public static partial class GlimmerGrottoSetup
             return;
         }
         SetLayerCollisions(EnemyLayerIndex, GroundLayerIndex, PlayerLayerIndex, EnemyLayerIndex);
+
+        // Part 6.1: Dying durumu
+        AddDyingState();
 
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
@@ -156,6 +166,7 @@ public static partial class GlimmerGrottoSetup
                 "\n\nGloop soldaki merdivenin çıktığı platformda" +
                 " devriye gezer, kenarlarda döner." +
                 " Ona değersen kontroller durur." +
+                " Fatih ölüm pozuna geçer ve havaya fırlar." +
                 "",
                 "Tamam");
         }
@@ -294,5 +305,44 @@ public static partial class GlimmerGrottoSetup
             own.uintValue = on ? own.uintValue | (1u << i) : own.uintValue & ~(1u << i);
         }
         settings.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------------------------------------------------------------- Part 6
+
+    // Player controller'ına dying trigger'ı ve Any State -> Dying geçişi
+    static void AddDyingState()
+    {
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+        var sprites = LoadSprites(PlayerSheet);
+        if (controller == null || !sprites.ContainsKey(PlayerSheet + "_12"))
+        {
+            Debug.LogWarning("Player controller ya da " + PlayerSheet + "_12 bulunamadı. Önce Lab 3'ü kur.");
+            return;
+        }
+        // Sırtüstü, bacaklar havada: kılavuzdaki player_purple_12
+        AnimationClip dying = MakeLoopingClip("Dying", i => sprites[PlayerSheet + "_" + i], 12);
+
+        if (!controller.parameters.Any(p => p.name == "dying"))
+        {
+            controller.AddParameter("dying", AnimatorControllerParameterType.Trigger);   // daire, kutu değil
+        }
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState state = machine.states.Select(s => s.state).FirstOrDefault(s => s.name == "Dying");
+        if (state == null)
+        {
+            state = machine.AddState("Dying", new Vector3(560, 230, 0));
+        }
+        state.motion = dying;
+
+        foreach (AnimatorStateTransition old in machine.anyStateTransitions.Where(t => t.destinationState == state).ToArray())
+        {
+            machine.RemoveAnyStateTransition(old);
+        }
+        AnimatorStateTransition toDying = machine.AddAnyStateTransition(state);
+        toDying.hasExitTime = false;          // Any State'ten gelenler zaten böyle başlar
+        toDying.hasFixedDuration = true;
+        toDying.duration = 0f;                // karışma yok
+        toDying.AddCondition(AnimatorConditionMode.If, 0f, "dying");
+        EditorUtility.SetDirty(controller);
     }
 }
