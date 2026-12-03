@@ -531,7 +531,8 @@ public static partial class GlimmerGrottoSetup
         return EditorSceneManager.SaveScene(scene);
     }
 
-    static Tilemap EnsureTilemap(Scene scene, Transform grid, string name, int siblingIndex)
+    // sortingLayer verilmezse tilemap kendi adındaki sorting layer'da çizilir.
+    static Tilemap EnsureTilemap(Scene scene, Transform grid, string name, int siblingIndex, string sortingLayer = null)
     {
         GameObject go = Find(scene, name);
         if (go == null)
@@ -541,12 +542,13 @@ public static partial class GlimmerGrottoSetup
         go.transform.SetParent(grid, false);
         go.transform.SetSiblingIndex(siblingIndex);
 
-        if (!SortingLayer.layers.Any(l => l.name == name))
+        sortingLayer = sortingLayer ?? name;
+        if (!SortingLayer.layers.Any(l => l.name == sortingLayer))
         {
-            Debug.LogWarning("Sorting layer eksik: " + name + " (Edit > Project Settings > Tags and Layers)");
+            Debug.LogWarning("Sorting layer eksik: " + sortingLayer + " (Edit > Project Settings > Tags and Layers)");
         }
         TilemapRenderer renderer = go.GetComponent<TilemapRenderer>();
-        renderer.sortingLayerName = name;  // her tilemap kendi sorting layer'ında
+        renderer.sortingLayerName = sortingLayer;  // çoğunlukla her tilemap kendi sorting layer'ında
         renderer.sortingOrder = 0;
 
         Tilemap tilemap = go.GetComponent<Tilemap>();
