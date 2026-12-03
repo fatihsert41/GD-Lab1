@@ -15,13 +15,13 @@ using UnityEngine.Tilemaps;
 //           (MainPalette'te), dört noktalı fizik şekli, iki merdiven; Tilemap Collider 2D
 //           (Merge) + Composite Collider 2D (Is Trigger, Polygons) + statik Rigidbody 2D
 //   Part 2-4: PlayerMovement'ta Climb Speed 5 (kod Assets/Scripts/PlayerMovement.cs'te)
-//   Part 5: Main Camera'da Cinemachine Brain; Follow Camera (Orthographic Size 4.5,
+//   Part 5: Main Camera'da Cinemachine Brain; Follow Camera (Orthographic Size 7,
 //           Tracking Target Fatih, Position Composer, Dead Zone 0.2 x 0.2, Damping 1)
 //   Part 6: Background bölümün sınırına kırpılır, Polygon Collider 2D; Player ve
 //           Background layer'ları; Layer Collision Matrix'te Background hiçbir şeyle
 //           çarpışmaz; Follow Camera'da Cinemachine Confiner 2D
-//   Part 7: State-Driven Camera: Follow Camera -> Run Camera (4.5), kopyaları Idle (3.5)
-//           ve Ladder (6); talimatlar, Default Blend, CameraBlends
+//   Part 7: State-Driven Camera: Follow Camera -> Run Camera (7), kopyaları Idle (6)
+//           ve Ladder (9); talimatlar, Default Blend, CameraBlends
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -32,6 +32,12 @@ public static partial class GlimmerGrottoSetup
     const int PlayerLayerIndex = 8;
     const int BackgroundLayerIndex = 9;
     const string FollowCameraName = "Follow Camera";
+
+    // Kamera boyutları (Orthographic Size = görünüşün yarı yüksekliği, karo cinsinden).
+    // Kılavuz küçük bir mağara için 4.5 / 3.5 / 6 veriyor; bizim bölüm 48 x 27 karo, o değerlerle
+    // harita görünmüyor. Sıra aynı: dururken en yakın, koşarken orta, merdivende en uzak.
+    // En büyüğü 13.5'i geçmemeli: 16:9'da 27 karo yükseklik ve 48 karo genişlik bölümün tamamı.
+    const float RunSize = 7f, IdleSize = 6f, LadderSize = 9f;
     const string StateDrivenName = "State-Driven Camera";
     const string BlendsPath = "Assets/Animations/CameraBlends.asset";
     const string AnyCamera = "**ANY CAMERA**";   // From/To listelerinin ilk satırı
@@ -245,7 +251,7 @@ public static partial class GlimmerGrottoSetup
 
         var camera = cameraObject.AddComponent<CinemachineCamera>();
         LensSettings lens = LensSettings.Default;
-        lens.OrthographicSize = 4.5f;   // görünüşün yarı yüksekliği: 9 karo
+        lens.OrthographicSize = RunSize;   // görünüşün yarı yüksekliği: 14 karo
         camera.Lens = lens;
         camera.Target.TrackingTarget = target;
 
@@ -324,8 +330,8 @@ public static partial class GlimmerGrottoSetup
         follow.transform.SetParent(root.transform, true);
         follow.name = "Run Camera";
         CinemachineCamera run = follow;
-        CinemachineCamera idle = Duplicate(run, "Idle Camera", 3.5f);     // biraz daha yakın
-        CinemachineCamera ladder = Duplicate(idle, "Ladder Camera", 6f);  // merdivenin nereye gittiği görünsün
+        CinemachineCamera idle = Duplicate(run, "Idle Camera", IdleSize);       // biraz daha yakın
+        CinemachineCamera ladder = Duplicate(idle, "Ladder Camera", LadderSize);  // merdivenin nereye gittiği görünsün
 
         stateDriven.AnimatedTarget = player.GetComponent<Animator>();
         stateDriven.LayerIndex = 0;   // Base Layer

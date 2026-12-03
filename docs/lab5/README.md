@@ -29,15 +29,18 @@ Cinemachine 3.1 paketi `Packages/manifest.json`'a eklendi; proje açılınca Uni
 | 3 | `gravityScaleAtStart` (Start'ta Inspector'dan okunur); merdivende yerçekimi 0, çıkınca geri | PlayerMovement |
 | 4 | `IsClimbingHash`, `IsMovingVertically()`: tırmanma animasyonu yalnızca W/S basılıyken | PlayerMovement |
 | 5 | Cinemachine 3; Main Camera'da **Cinemachine Brain** | manifest, Level1 |
-| 5 | **Follow Camera**: Orthographic Size **4.5**, Tracking Target Fatih, Position Composer (Screen Position 0, 0; **Dead Zone** 0.2 × 0.2; Damping 1, 1, 1) | Level1 |
+| 5 | **Follow Camera**: Orthographic Size **7** (kılavuzda 4.5), Tracking Target Fatih, Position Composer (Screen Position 0, 0; **Dead Zone** 0.2 × 0.2; Damping 1, 1, 1) | Level1 |
 | 6 | Background bölümün sınırına (48 × 27 karo) kırpıldı, **Polygon Collider 2D**; layer **Background** (9); Fatih layer **Player** (8) | Level1, prefab |
 | 6 | Layer Collision Matrix: **Background satırı ve sütunu boş**, gerisi işaretli | Physics 2D |
 | 6 | Follow Camera'da **Cinemachine Confiner 2D**, Bounding Shape 2D = Background | Level1 |
-| 7 | **State-Driven Camera** (Animated Target Fatih): Follow Camera → **Run Camera** 4.5, kopyaları **Idle Camera** 3.5 ve **Ladder Camera** 6 | Level1 |
+| 7 | **State-Driven Camera** (Animated Target Fatih): Follow Camera → **Run Camera** 7, kopyaları **Idle Camera** 6 ve **Ladder Camera** 9 (kılavuzda 4.5 / 3.5 / 6) | Level1 |
 | 7 | Talimatlar: Running → Run (Wait 0), Idling → Idle (**Wait 1**), Climbing → Ladder (Wait 0); Default Blend Ease In Out 2 sn | State-Driven Camera |
 | 7 | `CameraBlends`: Run → Idle 3 sn, Idle → Run 1 sn, `**ANY CAMERA**` → Ladder 1 sn, Ladder → `**ANY CAMERA**` 3 sn | `Assets/Animations` |
 
 Kılavuzdaki `ladder` sprite'ı bu paketteki **SPA_Ladder**'dır.
+
+**Kılavuzdan fark:** kamera boyutları 7 / 6 / 9 (kılavuzda 4.5 / 3.5 / 6). Kılavuzun mağarası en az 24 × 14 karo;
+bizimki 48 × 27, küçük değerlerle harita görünmüyor. Sıra ve blend'ler aynı.
 
 ### Katmanlar
 
@@ -138,12 +141,12 @@ yapılan temas kontrolü onu sayar. Ayrı layer'da ve matriste her kutu boşken 
 | **Tırmanma animasyonu** | Animator penceresi açık, Play: W basılıyken Climbing, merdivende dururken Idling, yanlara giderken Running. |
 | **Merdivenden zıplanmıyor** | "Bilerek: merdivenin dibinde OnJump hızı 25 yapar ama aynı karede ClimbLadder onu `moveInput.y × 5` ile değiştirir. Merdivenden zıplanmaz, inilir." |
 | **Cinemachine kurulu** | **Window → Package Management → Package Manager** → In Project: **Cinemachine 3.1**. Main Camera'yı seç: **Cinemachine Brain** bileşeni. "Main Camera'nın Transform'una artık Brain karar veriyor." |
-| **Kamera ayarları** | Hierarchy en üstte **State-Driven Camera** → **Run Camera**: Lens **Orthographic Size 4.5** (9 karo yükseklik), **Tracking Target = Fatih (Player)**, Position Control **Position Composer**: Screen Position (0, 0), **Dead Zone** açık 0.2 × 0.2, Damping 1, 1, 1. Play'de Run Camera seçiliyken Game'de kılavuz çizgileri görünür. |
+| **Kamera ayarları** | Hierarchy en üstte **State-Driven Camera** → **Run Camera**: Lens **Orthographic Size 7** (14 karo yükseklik), **Tracking Target = Fatih (Player)**, Position Control **Position Composer**: Screen Position (0, 0), **Dead Zone** açık 0.2 × 0.2, Damping 1, 1, 1. Play'de Run Camera seçiliyken Game'de kılavuz çizgileri görünür. |
 | **Dead Zone / Damping** | Play'de Run Camera'da Damping X'i 0 yap: kamera yatayda yapışır; Dead Zone'u kapat: her zıplamada dünya sallanır. Geri al. |
 | **Kamera bölümün dışına çıkmıyor** | Play'de en sola koş: kamera duvarda durur, Fatih ortadan kayar. **Background** tilemap'i → **Polygon Collider 2D** (bölümün dört köşesi), her kamerada **Cinemachine Confiner 2D → Bounding Shape 2D = Background**. |
 | **Neden Background layer'ı** | **Project Settings → Physics 2D → Layer Collision Matrix**: Background satırı ve sütunu boş. "Polygon fizik için katı bir nesne; Fatih içinde kaldığı için onu itiyordu. Hiçbir şeyle çarpışmayan bir layer'a koydum." Fatih'in **Layer = Player**. |
-| **Duruma göre kamera** | State-Driven Camera'yı seç: **Animated Target = Fatih**; Instructions: Running → Run Camera, Idling → Idle Camera (**Wait 1**), Climbing → Ladder Camera. Play: durunca 1 sn sonra yaklaşır (3.5), koşunca uzaklaşır (4.5), merdivende en geniş (6). |
+| **Duruma göre kamera** | State-Driven Camera'yı seç: **Animated Target = Fatih**; Instructions: Running → Run Camera, Idling → Idle Camera (**Wait 1**), Climbing → Ladder Camera. Play: durunca 1 sn sonra yaklaşır (6), koşunca uzaklaşır (7), merdivende en geniş (9). |
 | **Solo** | Idle Camera → **Solo**: oyun dışında da Game görünümü o kameradan gösterir; başka bir şey seçince kapanır. |
 | **Blend'ler** | State-Driven Camera → Default Blend **Ease In Out 2 sn**; Custom Blends **CameraBlends** (`Assets/Animations`): Run → Idle 3 sn, Idle → Run 1 sn, **\*\*ANY CAMERA\*\*** → Ladder 1 sn, Ladder → **\*\*ANY CAMERA\*\*** 3 sn. "Kurallar kamera adına göre; kamerayı yeniden adlandırırsam kural çalışmaz." |
 | **Merdivende dururken kamera yaklaşıyor** | "Merdivende dururken isClimbing false olduğu için Animator Idling'e döner; State-Driven Camera merdiveni bilmez, yalnızca animasyon durumunu görür." |
-| **Orthographic Size** | "Görünüşün yarı yüksekliği (dünya birimi). 4.5 → 9 karo; 16:9'da genişlik 16 karo." |
+| **Orthographic Size** | "Görünüşün yarı yüksekliği (dünya birimi). 7 → 14 karo; 16:9'da genişlik yaklaşık 25 karo. Kılavuz küçük bir mağara için 4.5 / 3.5 / 6 diyor; bizim bölüm 48 × 27 karo olduğu için kameraları aynı sırayla büyüttüm." |
