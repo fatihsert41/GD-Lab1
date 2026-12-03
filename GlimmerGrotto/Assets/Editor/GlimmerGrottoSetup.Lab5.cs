@@ -20,6 +20,8 @@ using UnityEngine.Tilemaps;
 //   Part 6: Background bölümün sınırına kırpılır, Polygon Collider 2D; Player ve
 //           Background layer'ları; Layer Collision Matrix'te Background hiçbir şeyle
 //           çarpışmaz; Follow Camera'da Cinemachine Confiner 2D
+//   Part 7: State-Driven Camera: Follow Camera -> Run Camera (4.5), kopyaları Idle (3.5)
+//           ve Ladder (6); talimatlar, Default Blend, CameraBlends
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -30,6 +32,9 @@ public static partial class GlimmerGrottoSetup
     const int PlayerLayerIndex = 8;
     const int BackgroundLayerIndex = 9;
     const string FollowCameraName = "Follow Camera";
+    const string StateDrivenName = "State-Driven Camera";
+    const string BlendsPath = "Assets/Animations/CameraBlends.asset";
+    const string AnyCamera = "**ANY CAMERA**";   // From/To listelerinin ilk satırı
 
     // Merdivenler: sütun (x) ve alttan üste karo satırları (y). Tabanda durur, en üst
     // karo yanındaki platformun üst karosuyla aynı hizada biter (kılavuzdaki ipucu).
@@ -123,19 +128,21 @@ public static partial class GlimmerGrottoSetup
         CinemachineCamera follow = BuildFollowCamera(scene, mainCamera, player.transform);   // Part 5
         PolygonCollider2D bounds = BuildCameraBounds(backgroundObject);   // Part 6
         GetOrAdd<CinemachineConfiner2D>(follow.gameObject).BoundingShape2D = bounds;   // Add Extension
+        GameObject stateDriven = BuildStateDrivenCamera(scene, follow, player);   // Part 7
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
         bool saved = EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        Selection.activeGameObject = Find(scene, ClimbingName);
+        Selection.activeGameObject = stateDriven;
         if (saved)
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
                 "Lab 5 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla. Fatih'in hemen solunda bir merdiven var." +
                 " W / S ile tırman; yarı yolda bırakınca olduğu yerde kalır." +
                 "\n\nKamera Fatih'i izler." +
+                " Dururken yaklaşır, koşarken ve merdivende uzaklaşır." +
                 " Game görünümünün en-boy oranını 16:9 yap." +
                 "",
                 "Tamam");
@@ -226,6 +233,7 @@ public static partial class GlimmerGrottoSetup
 
         // Eski kurulumu sil, yeniden kur
         var old = new List<string> { FollowCameraName, "CinemachineCamera" };
+        old.Add(StateDrivenName);   // Part 7 onu da yeniden kurar
         foreach (GameObject go in scene.GetRootGameObjects().Where(g => old.Contains(g.name)).ToArray())
         {
             Object.DestroyImmediate(go);
@@ -300,6 +308,96 @@ public static partial class GlimmerGrottoSetup
             row.uintValue = i == layer ? 0u : row.uintValue & ~(1u << layer);
         }
         settings.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------------------------------------------------------------- Part 7
+
+    // Kılavuzdaki gibi: Follow Camera State-Driven Camera'nın çocuğu olur, adı Run Camera olur,
+    // Ctrl + D ile kopyalanır (Idle Camera, Ladder Camera). Kopyalar her şeyi taşır, confiner dahil.
+    static GameObject BuildStateDrivenCamera(Scene scene, CinemachineCamera follow, GameObject player)
+    {
+        var root = new GameObject(StateDrivenName);
+        SceneManager.MoveGameObjectToScene(root, scene);
+        root.transform.SetSiblingIndex(0);   // kameralar listenin en üstünde
+        var stateDriven = root.AddComponent<CinemachineStateDrivenCamera>();
+
+        follow.transform.SetParent(root.transform, true);
+        follow.name = "Run Camera";
+        CinemachineCamera run = follow;
+        CinemachineCamera idle = Duplicate(run, "Idle Camera", 3.5f);     // biraz daha yakın
+        CinemachineCamera ladder = Duplicate(idle, "Ladder Camera", 6f);  // merdivenin nereye gittiği görünsün
+
+        stateDriven.AnimatedTarget = player.GetComponent<Animator>();
+        stateDriven.LayerIndex = 0;   // Base Layer
+        stateDriven.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 2f);
+        stateDriven.CustomBlends = MakeCameraBlends();
+        stateDriven.Instructions = new[]
+        {
+            Instruction("Running", run, 0f),
+            Instruction("Idling", idle, 1f),       // bir saniye durunca yaklaşır
+            Instruction("Climbing", ladder, 0f),   // merdivende beklemeden uzaklaşır
+        };
+        return root;
+    }
+
+    static CinemachineCamera Duplicate(CinemachineCamera source, string name, float size)
+    {
+        CinemachineCamera copy = Object.Instantiate(source, source.transform.parent);
+        copy.name = name;
+        LensSettings lens = copy.Lens;
+        lens.OrthographicSize = size;
+        copy.Lens = lens;
+        return copy;
+    }
+
+    // State seçimi Cinemachine'in editöründeki gibi: "Base Layer.Durum" adının hash'i
+    static CinemachineStateDrivenCamera.Instruction Instruction(string state, CinemachineCamera camera, float wait)
+    {
+        return new CinemachineStateDrivenCamera.Instruction
+        {
+            FullHash = Animator.StringToHash("Base Layer." + state),
+            Camera = camera,
+            ActivateAfter = wait,
+            MinDuration = 0f,
+        };
+    }
+
+    static CinemachineBlenderSettings MakeCameraBlends()
+    {
+        var blends = AssetDatabase.LoadAssetAtPath<CinemachineBlenderSettings>(BlendsPath);
+        bool isNew = blends == null;
+        if (isNew)
+        {
+            blends = ScriptableObject.CreateInstance<CinemachineBlenderSettings>();
+        }
+        const CinemachineBlendDefinition.Styles Ease = CinemachineBlendDefinition.Styles.EaseInOut;
+        blends.CustomBlends = new[]
+        {
+            Blend("Run Camera", "Idle Camera", Ease, 3f),   // durunca yavaşça yaklaş
+            Blend("Idle Camera", "Run Camera", Ease, 1f),   // koşunca hızla uzaklaş
+            Blend(AnyCamera, "Ladder Camera", Ease, 1f),
+            Blend("Ladder Camera", AnyCamera, Ease, 3f),
+        };
+        if (isNew)
+        {
+            AssetDatabase.CreateAsset(blends, BlendsPath);
+        }
+        else
+        {
+            EditorUtility.SetDirty(blends);
+        }
+        return blends;
+    }
+
+    static CinemachineBlenderSettings.CustomBlend Blend(string from, string to,
+        CinemachineBlendDefinition.Styles style, float seconds)
+    {
+        return new CinemachineBlenderSettings.CustomBlend
+        {
+            From = from,
+            To = to,
+            Blend = new CinemachineBlendDefinition(style, seconds),
+        };
     }
 
     // ---------------------------------------------------------------- yardımcılar
