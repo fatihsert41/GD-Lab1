@@ -14,6 +14,7 @@ Cinemachine 3.1 paketi `Packages/manifest.json`'a eklendi; proje açılınca Uni
 | 1 | Part 1 | Climbing tilemap'i, merdiven karosu ve fizik şekli, trigger collider |
 | 2 | Part 2–4 | `ClimbLadder`, merdivende yerçekimi yok, tırmanma animasyonu |
 | 3 | Part 5 | Cinemachine, Follow Camera |
+| 4 | Part 6 | Kamera bölümün içinde: Polygon Collider 2D, Confiner 2D, Player ve Background layer'ları |
 
 ## Neler yapıldı
 
@@ -28,6 +29,9 @@ Cinemachine 3.1 paketi `Packages/manifest.json`'a eklendi; proje açılınca Uni
 | 4 | `IsClimbingHash`, `IsMovingVertically()`: tırmanma animasyonu yalnızca W/S basılıyken | PlayerMovement |
 | 5 | Cinemachine 3; Main Camera'da **Cinemachine Brain** | manifest, Level1 |
 | 5 | **Follow Camera**: Orthographic Size **4.5**, Tracking Target Fatih, Position Composer (Screen Position 0, 0; **Dead Zone** 0.2 × 0.2; Damping 1, 1, 1) | Level1 |
+| 6 | Background bölümün sınırına (48 × 27 karo) kırpıldı, **Polygon Collider 2D**; layer **Background** (9); Fatih layer **Player** (8) | Level1, prefab |
+| 6 | Layer Collision Matrix: **Background satırı ve sütunu boş**, gerisi işaretli | Physics 2D |
+| 6 | Follow Camera'da **Cinemachine Confiner 2D**, Bounding Shape 2D = Background | Level1 |
 
 Kılavuzdaki `ladder` sprite'ı bu paketteki **SPA_Ladder**'dır.
 
@@ -37,6 +41,8 @@ Kılavuzdaki `ladder` sprite'ı bu paketteki **SPA_Ladder**'dır.
 | ---------- | -- | --- | ------- |
 | 6 | Ground | Platforms | zıplama kontrolü (Lab 4) |
 | 7 | Climbing | Climbing tilemap'i | tırmanma kontrolü |
+| 8 | Player | Fatih | matriste Fatih'in neyle çarpıştığını tek yerde görmek |
+| 9 | Background | Background tilemap'i | kamera sınırı; hiçbir şeyle çarpışmaz |
 
 Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **Climbing**, Player.
 
@@ -52,6 +58,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **
    - Yarı yolda bırak: Fatih olduğu yerde kalır (Inspector'da Gravity Scale 0). Merdivenden çıkınca tekrar 8 olur.
    - Tırmanırken Climbing animasyonu, merdivende dururken Idling oynar.
    - Kamera Fatih'i yumuşakça izler; küçük adımlarda kıpırdamaz (Dead Zone).
+   - Bölümün kenarına koş: kamera duvarda durur, dışarıdaki boşluğu göstermez.
 
 **Save During Play** bir Editor ayarıdır, depoya girmez: kamerayı Play'de ayarlayıp değerleri saklamak için
 herhangi bir Cinemachine Camera'da kutusunu bir kez işaretle.
@@ -63,4 +70,5 @@ herhangi bir Cinemachine Camera'da kutusunu bir kez işaretle.
 - [x] Merdivende durduğu yerde kalır; çıkınca Inspector'daki yerçekimi geri gelir
 - [x] Climbing yalnızca merdivende W ya da S basılıyken oynar
 - [x] Cinemachine 3 kurulu, Main Camera'da Cinemachine Brain
+- [x] Kamera, Background layer'ındaki ve hiçbir şeyle çarpışmayan Polygon Collider 2D'nin içinde kalır; Fatih Player layer'ında
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
