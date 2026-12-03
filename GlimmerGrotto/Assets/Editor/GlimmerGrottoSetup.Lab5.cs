@@ -13,6 +13,7 @@ using UnityEngine.Tilemaps;
 //   Part 1: Climbing tilemap'i (layer + sorting layer Climbing), merdiven karosu
 //           (MainPalette'te), dört noktalı fizik şekli, iki merdiven; Tilemap Collider 2D
 //           (Merge) + Composite Collider 2D (Is Trigger, Polygons) + statik Rigidbody 2D
+//   Part 2-4: PlayerMovement'ta Climb Speed 5 (kod Assets/Scripts/PlayerMovement.cs'te)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -76,6 +77,14 @@ public static partial class GlimmerGrottoSetup
         Tile ladderTile = MakeTile(ladderSprite);   // Assets/Tiles/SPA_Ladder.asset
         AddToPalette(ladderTile, new Vector3Int(18, -3, 0));
 
+        // Part 2: Climb Speed 5
+        EditPlayerPrefab(root =>
+        {
+            var movement = new SerializedObject(root.GetComponent<PlayerMovement>());
+            movement.FindProperty("climbSpeed").floatValue = 5f;
+            movement.ApplyModifiedPropertiesWithoutUndo();
+        });
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
@@ -101,7 +110,7 @@ public static partial class GlimmerGrottoSetup
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
                 "Lab 5 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla. Fatih'in hemen solunda bir merdiven var." +
-                " Fatih onun önünden geçer, merdivene takılmaz (tırmanma kodu sonraki adımda)." +
+                " W / S ile tırman; yarı yolda bırakınca olduğu yerde kalır." +
                 "",
                 "Tamam");
         }
