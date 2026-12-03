@@ -1,4 +1,5 @@
 using System.Linq;
+using UnityEditor.Animations;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,8 @@ using UnityEngine.Tilemaps;
 //           (Bouncy) + statik Rigidbody 2D; sağ merdivenin yanında 5 karo derin bir çukur ve
 //           dibinde mantarlar; Bouncy (1.2) ve Slippery (sürtünme 0); Slippery Fatih'in kapsülünde
 //   Part 2: Fatih'in kapsülü kendisi kadar geniş; ayaklarında daha dar bir Box Collider 2D
+//   Part 3: Gloop (Enemy): Sprite Renderer (SPA_Enemy_Right_Red_0, sorting layer Enemy),
+//           Kinematic Rigidbody 2D, Capsule Collider 2D, Gloop klibi ve controller'ı
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -21,6 +24,10 @@ public static partial class GlimmerGrottoSetup
     const string BouncingName = "Bouncing";
     const int BouncingLayerIndex = 10;
     const string MaterialsFolder = "Assets/Materials";
+    const string EnemySheet = "SPA_Enemy_Right_Red";   // kılavuzdaki enemy_pink: pembe damla
+    const string EnemyName = "Gloop (Enemy)";
+    const string EnemySortingLayer = "Enemy";
+    const string GloopControllerPath = "Assets/Animations/Gloop.controller";
 
     // Çukur: sağ merdivenin dayandığı zeminin sağında, iki sütun, beş karo derin.
     // Fatih zıplayarak (yaklaşık 3,7 karo) çıkamaz; dipteki mantarlar onu fırlatır.
@@ -92,6 +99,21 @@ public static partial class GlimmerGrottoSetup
             feet.sharedMaterial = slippery;
         });
 
+        // Part 3.1: Enemy sorting layer'ı Climbing ile Player arasına
+        if (!EnsureSortingLayerBefore(EnemySortingLayer, PlayerSortingLayer))
+        {
+            return;
+        }
+        var enemySprites = LoadSprites(EnemySheet);
+        if (enemySprites.Count < 6)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                EnemySheet + " kesilmemiş. Önce Glimmer Grotto > 1. Lab 2'yi kur'u çalıştır.", "Tamam");
+            return;
+        }
+        System.Func<int, Sprite> enemyFrame = i => enemySprites[EnemySheet + "_" + i];
+        AnimatorController gloopController = MakeGloopController(enemyFrame);   // Part 3.2
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject platforms = Find(scene, "Platforms");
@@ -105,13 +127,14 @@ public static partial class GlimmerGrottoSetup
         RevertPlayerOverrides(player);   // sahnedeki Fatih prefab'ı izlesin
 
         BuildBouncing(scene, grid.transform, platforms.GetComponent<Tilemap>(), mushroomTile, bouncy);   // Part 1
+        GameObject gloop = BuildGloop(scene, enemyFrame(0), gloopController);   // Part 3
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
         bool saved = EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        Selection.activeGameObject = Find(scene, BouncingName);
+        Selection.activeGameObject = gloop;
         if (saved)
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
@@ -119,7 +142,8 @@ public static partial class GlimmerGrottoSetup
                 "Sağdaki merdivenin sağındaki çukura düş: mantarlar seni fırlatır, A / D ile çık. " +
                 "Bir duvara koş: Fatih yapışmaz, kayar." +
                 " Duvara yaslanıp Space'e bas: zıplamaz." +
-                "" +
+                "\n\nGloop soldaki merdivenin çıktığı platformda" +
+                " yerinde zıplar." +
                 "",
                 "Tamam");
         }
@@ -176,5 +200,54 @@ public static partial class GlimmerGrottoSetup
         tileCollider.sharedMaterial = bouncy;
         var body = GetOrAdd<Rigidbody2D>(bouncing.gameObject);
         body.bodyType = RigidbodyType2D.Static;   // mantarlar düşmesin
+    }
+
+    // ---------------------------------------------------------------- Part 3
+
+    // Tek klip, tek durum, geçiş yok
+    static AnimatorController MakeGloopController(System.Func<int, Sprite> frame)
+    {
+        AnimationClip clip = MakeLoopingClip("Gloop", frame, 0, 1, 2, 3, 4, 5);   // Loop Time açık
+        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(GloopControllerPath) != null)
+        {
+            AssetDatabase.DeleteAsset(GloopControllerPath);
+        }
+        AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(GloopControllerPath);
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState state = machine.AddState("Gloop", new Vector3(300, 0, 0));
+        state.motion = clip;
+        machine.defaultState = state;   // Entry -> Gloop (turuncu)
+        EditorUtility.SetDirty(controller);
+        return controller;
+    }
+
+    static GameObject BuildGloop(Scene scene, Sprite firstFrame, AnimatorController controller)
+    {
+        foreach (GameObject old in scene.GetRootGameObjects().Where(g => g.name == EnemyName).ToArray())
+        {
+            Object.DestroyImmediate(old);
+        }
+        var gloop = new GameObject(EnemyName);
+        SceneManager.MoveGameObjectToScene(gloop, scene);
+        // Soldaki merdivenin çıktığı platformun ortası. Damla karenin tabanından 1 piksel yukarıda
+        // bitiyor; platformun üstü y = 7, öyleyse merkez 7 + 0,5 - 1/32.
+        gloop.transform.position = new Vector3(-18f, 7.485f, 0f);
+
+        var renderer = gloop.AddComponent<SpriteRenderer>();
+        renderer.sprite = firstFrame;
+        renderer.sortingLayerName = EnemySortingLayer;   // kayanın ve merdivenin önünde, Fatih'in arkasında
+        LightAllSortingLayers(Find(scene, "Global Light 2D"));
+
+        var body = gloop.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;   // yalnızca kod hareket ettirir
+
+        // Gövde: damla 24 x 20 piksel, karenin altında
+        var capsule = gloop.AddComponent<CapsuleCollider2D>();
+        capsule.direction = CapsuleDirection2D.Horizontal;
+        capsule.size = new Vector2(0.75f, 0.625f);
+        capsule.offset = new Vector2(0.03125f, -0.15625f);
+
+        gloop.AddComponent<Animator>().runtimeAnimatorController = controller;
+        return gloop;
     }
 }
