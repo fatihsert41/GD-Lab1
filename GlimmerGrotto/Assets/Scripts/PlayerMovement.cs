@@ -3,7 +3,8 @@ using UnityEngine.InputSystem;   // InputValue lives in the Input System namespa
 
 // PlayerMovement: Fatih's controls. Runs left and right, turns to face the way he
 // runs, jumps, but only from the ground, and climbs ladders. Tells the Animator
-// when he runs and when he climbs.
+// when he runs and when he climbs. When an enemy touches him, he loses: no more
+// control, the dying pose, and a kick into the air.
 // Needs a Player Input component on the same GameObject (Behavior: Send Messages),
 // which calls OnMove and OnJump when the Move and Jump actions happen.
 public class PlayerMovement : MonoBehaviour
@@ -24,7 +25,9 @@ public class PlayerMovement : MonoBehaviour
     BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
     int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
     int climbingMask;                // the Climbing layer as a layer mask
+    int enemyMask;                   // the Enemy layer as a layer mask
     float gravityScaleAtStart;       // Fatih's own Gravity Scale, from the Inspector
+    bool isAlive = true;             // false once an enemy has caught him
 
     void Start()
     {
@@ -34,20 +37,26 @@ public class PlayerMovement : MonoBehaviour
         feetCollider = GetComponent<BoxCollider2D>();   // his only Box Collider 2D
         groundMask = LayerMask.GetMask("Ground");   // look the layer up once
         climbingMask = LayerMask.GetMask("Climbing");
+        enemyMask = LayerMask.GetMask("Enemy");
         gravityScaleAtStart = body.gravityScale;    // before any ladder changes it
     }
 
     void Update()
     {
+        if (!isAlive) return;   // caught: nothing below runs any more
+
         Run();    // every frame
         FlipSprite();
         ClimbLadder();
+        Die();    // last: has an enemy touched him?
     }
 
     // Player Input sends this message when the Move value changes,
     // and once more with (0, 0) when the player lets go.
     void OnMove(InputValue value)
     {
+        if (!isAlive) return;   // no new input once he is caught
+
         moveInput = value.Get<Vector2>();
         // Debug.Log(moveInput);   // Part 1: remove the // to print the input to the Console
     }
@@ -55,6 +64,8 @@ public class PlayerMovement : MonoBehaviour
     // Player Input sends this message when the Jump button is pressed.
     void OnJump(InputValue value)
     {
+        if (!isAlive) return;   // a caught explorer does not jump either
+
         // Feet not on the Ground layer? Then leave the method: no jump.
         if (!feetCollider.IsTouchingLayers(groundMask)) return;
 
@@ -107,6 +118,14 @@ public class PlayerMovement : MonoBehaviour
 
         // The climbing animation plays only while Fatih moves up or down.
         animator.SetBool(IsClimbingHash, IsMovingVertically());
+    }
+
+    void Die()
+    {
+        // Body not touching anything on the Enemy layer? Then all is well.
+        if (!bodyCollider.IsTouchingLayers(enemyMask)) return;
+
+        isAlive = false;   // from now on Update, OnMove and OnJump stop at once
     }
 
     // One test, used by Run and FlipSprite. Mathf.Epsilon is the smallest

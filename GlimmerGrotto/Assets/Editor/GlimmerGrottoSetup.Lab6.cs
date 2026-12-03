@@ -155,6 +155,7 @@ public static partial class GlimmerGrottoSetup
                 " Duvara yaslanıp Space'e bas: zıplamaz." +
                 "\n\nGloop soldaki merdivenin çıktığı platformda" +
                 " devriye gezer, kenarlarda döner." +
+                " Ona değersen kontroller durur." +
                 "",
                 "Tamam");
         }
