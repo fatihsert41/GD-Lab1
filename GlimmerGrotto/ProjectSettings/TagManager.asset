@@ -12,11 +12,11 @@ TagManager:
   - Water
   - UI
   - Ground
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Climbing
+  - Player
+  - Background
+  - Bouncing
+  - Enemy
   - 
   - 
   - 
@@ -49,6 +49,12 @@ TagManager:
     locked: 0
   - name: Platforms
     uniqueID: 3570197551
+    locked: 0
+  - name: Climbing
+    uniqueID: 4067903255
+    locked: 0
+  - name: Enemy
+    uniqueID: 1004962635
     locked: 0
   - name: Player
     uniqueID: 1789237485
