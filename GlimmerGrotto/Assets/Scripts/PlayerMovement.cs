@@ -12,15 +12,17 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float runSpeed = 10f;   // units per second at full input
     [SerializeField] float jumpSpeed = 25f;  // upward speed at take-off
     [SerializeField] float climbSpeed = 5f;  // units per second on a ladder
+    [SerializeField] Vector2 deathKick = new Vector2(10f, 20f);   // his last velocity
 
-    // The Animator finds parameters by number. We work out the numbers for
-    // "isRunning" and "isClimbing" once, so each name is typed in one place.
+    // The Animator finds parameters by number. We work out the numbers for the
+    // parameter names once, so each name is typed in exactly one place.
     static readonly int IsRunningHash = Animator.StringToHash("isRunning");
     static readonly int IsClimbingHash = Animator.StringToHash("isClimbing");
+    static readonly int DyingHash = Animator.StringToHash("dying");   // a trigger
 
     Vector2 moveInput;               // the latest value of the Move action
     Rigidbody2D body;                // moves Fatih; gravity acts on it
-    Animator animator;               // plays Idling, Running or Climbing
+    Animator animator;               // plays Idling, Running, Climbing or Dying
     CapsuleCollider2D bodyCollider;  // Fatih's body: what he bumps into
     BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
     int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
@@ -126,6 +128,9 @@ public class PlayerMovement : MonoBehaviour
         if (!bodyCollider.IsTouchingLayers(enemyMask)) return;
 
         isAlive = false;   // from now on Update, OnMove and OnJump stop at once
+        animator.SetTrigger(DyingHash);              // Any State -> Dying
+        body.gravityScale = gravityScaleAtStart;     // he may have died on a ladder
+        body.linearVelocity = deathKick;             // up and away
     }
 
     // One test, used by Run and FlipSprite. Mathf.Epsilon is the smallest
