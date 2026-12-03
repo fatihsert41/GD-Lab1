@@ -12,6 +12,7 @@ using UnityEngine.Tilemaps;
 //           Bouncing tilemap'i (layer Bouncing, sorting layer Platforms), Tilemap Collider 2D
 //           (Bouncy) + statik Rigidbody 2D; sağ merdivenin yanında 5 karo derin bir çukur ve
 //           dibinde mantarlar; Bouncy (1.2) ve Slippery (sürtünme 0); Slippery Fatih'in kapsülünde
+//   Part 2: Fatih'in kapsülü kendisi kadar geniş; ayaklarında daha dar bir Box Collider 2D
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -80,6 +81,15 @@ public static partial class GlimmerGrottoSetup
         {
             var capsule = root.GetComponent<CapsuleCollider2D>();
             capsule.sharedMaterial = slippery;
+
+            // Part 2.1: gövde Fatih kadar geniş (22 piksel), ayaklar her yandan 2 piksel daha dar
+            capsule.size = new Vector2(0.6875f, 0.875f);
+            capsule.offset = new Vector2(-0.03125f, -0.0625f);   // taban y = -0.5
+            var feet = GetOrAdd<BoxCollider2D>(root);
+            feet.isTrigger = false;
+            feet.size = new Vector2(0.5625f, 0.09375f);          // 18 x 3 piksel
+            feet.offset = new Vector2(-0.03125f, -0.453125f);    // alt kenarı kapsülün tabanıyla aynı hizada
+            feet.sharedMaterial = slippery;
         });
 
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
@@ -108,6 +118,7 @@ public static partial class GlimmerGrottoSetup
                 "Lab 6 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla.\n" +
                 "Sağdaki merdivenin sağındaki çukura düş: mantarlar seni fırlatır, A / D ile çık. " +
                 "Bir duvara koş: Fatih yapışmaz, kayar." +
+                " Duvara yaslanıp Space'e bas: zıplamaz." +
                 "" +
                 "",
                 "Tamam");
