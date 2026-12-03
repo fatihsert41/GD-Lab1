@@ -11,6 +11,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | ----- | ------- | ---------- |
 | 1 | Part 1 | Mantar, Bouncing tilemap'i, çukur, Bouncy ve Slippery malzemeleri |
 | 2 | Part 2 | Ayaklar: ikinci collider; zıplama ve tırmanma ayaklara sorar |
+| 3 | Part 3 | Gloop: boş bir GameObject'ten düşman, animasyonu |
 
 ## Neler yapıldı
 
@@ -24,6 +25,9 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 1 | Slippery Fatih'in Capsule Collider 2D'sinde; matriste Background–Bouncing kutusu boş | prefab, Physics 2D |
 | 2 | Kapsül Fatih kadar geniş (22 piksel = 0.6875); ayaklarda **Box Collider 2D** (18 × 3 piksel, alt kenarı kapsülün tabanıyla aynı hizada), Material Slippery | prefab |
 | 2 | `feetCollider`: `OnJump` ve `ClimbLadder` artık ayaklara sorar; duvara yaslanınca zıplanmaz | PlayerMovement |
+| 3 | **Gloop (Enemy)**: Sprite Renderer (`SPA_Enemy_Right_Red_0`, sorting layer **Enemy**), Rigidbody 2D **Kinematic**, yatay Capsule Collider 2D gövdesinde, Animator | Level1 |
+| 3 | `Gloop` klibi (kare 0–5, Loop Time) ve tek durumlu `Gloop` controller'ı | `Assets/Animations` |
+| 3 | Sorting layer **Enemy**, Climbing ile Player arasında | Tags and Layers |
 
 Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6 karelik pembe damla),
 **player_purple_12** = `SPA_Player_Bronze_12` (sırtüstü, bacaklar havada), **mushroom.png** = `Mushroom.png`.
@@ -38,7 +42,7 @@ Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6
 | 9 | Background | Background tilemap'i (hiçbir şeyle çarpışmaz) |
 | 10 | Bouncing | Bouncing tilemap'i |
 
-Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, Player.
+Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, **Enemy**, Player.
 
 ## Deneme
 
@@ -48,6 +52,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
    - Sağdaki merdivenin sağındaki **çukura** düş: mantarlar Fatih'i her seferinde biraz daha yükseğe atar; A/D ile çıkar.
    - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
    - Duvara yaslanıp **Space**'e bas: zıplamaz. Zeminde zıplar, merdivenler eskisi gibi çalışır.
+   - Soldaki merdivenle platforma çık: **Gloop** orada yerinde zıplar.
 
 ## Tamamlama listesi
 
