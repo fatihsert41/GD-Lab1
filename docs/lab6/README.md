@@ -13,6 +13,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 2 | Part 2 | Ayaklar: ikinci collider; zıplama ve tırmanma ayaklara sorar |
 | 3 | Part 3 | Gloop: boş bir GameObject'ten düşman, animasyonu |
 | 4 | Part 4 | `EnemyMovement`, kenar sensörü, Enemy layer'ı |
+| 5 | Part 5 | `isAlive` ve `Die`: yakalanınca kontroller durur |
 
 ## Neler yapıldı
 
@@ -32,6 +33,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 4 | `EnemyMovement`: Kinematic gövdeyi `linearVelocity` ile yürütür, `OnTriggerExit2D`'de döner, `FlipFacing` ile aynalanır; Move Speed **1** | `Assets/Scripts`, Gloop |
 | 4 | Kenar sensörü: ön kenarda ince dik **trigger Box Collider 2D**, ortadan zeminin içine | Gloop |
 | 4 | Layer **Enemy** (User Layer 11); matriste Enemy satırı ve sütunu yalnızca **Ground, Player, Enemy** | Physics 2D |
+| 5 | `isAlive`, `enemyMask`, `Die()`: gövde Enemy'ye değince `isAlive = false`; `Update`, `OnMove`, `OnJump` en başta `if (!isAlive) return;` | PlayerMovement |
 
 Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6 karelik pembe damla),
 **player_purple_12** = `SPA_Player_Bronze_12` (sırtüstü, bacaklar havada), **mushroom.png** = `Mushroom.png`.
@@ -58,6 +60,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
    - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
    - Duvara yaslanıp **Space**'e bas: zıplamaz. Zeminde zıplar, merdivenler eskisi gibi çalışır.
    - Soldaki merdivenle platforma çık: **Gloop** platformda devriye gezer, kenarlarda döner, hep yürüdüğü yöne bakar.
+   - Gloop'a değ: o andan sonra hiçbir tuş çalışmaz (Space dahil).
 
 ## Tamamlama listesi
 
@@ -66,4 +69,5 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 - [x] Zıplama ve tırmanma ayaklarla: duvardan zıplama yok
 - [x] Gloop (Enemy) (layer Enemy, sorting layer Enemy, Kinematic) platformda devriye gezer, uçurumda ve duvarda döner, yürüdüğü yöne bakar
 - [x] Matriste Enemy satırı ve sütunu yalnızca Ground, Player ve Enemy; Background yine hiçbir şeyle çarpışmaz
+- [x] Gloop Fatih'e değince kontroller durur (Space dahil)
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
