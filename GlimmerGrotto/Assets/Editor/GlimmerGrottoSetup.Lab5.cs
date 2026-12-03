@@ -17,6 +17,9 @@ using UnityEngine.Tilemaps;
 //   Part 2-4: PlayerMovement'ta Climb Speed 5 (kod Assets/Scripts/PlayerMovement.cs'te)
 //   Part 5: Main Camera'da Cinemachine Brain; Follow Camera (Orthographic Size 4.5,
 //           Tracking Target Fatih, Position Composer, Dead Zone 0.2 x 0.2, Damping 1)
+//   Part 6: Background bölümün sınırına kırpılır, Polygon Collider 2D; Player ve
+//           Background layer'ları; Layer Collision Matrix'te Background hiçbir şeyle
+//           çarpışmaz; Follow Camera'da Cinemachine Confiner 2D
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -24,6 +27,8 @@ public static partial class GlimmerGrottoSetup
     const string LadderSheet = "SPA_Ladder";
     const string ClimbingName = "Climbing";
     const int ClimbingLayerIndex = 7;
+    const int PlayerLayerIndex = 8;
+    const int BackgroundLayerIndex = 9;
     const string FollowCameraName = "Follow Camera";
 
     // Merdivenler: sütun (x) ve alttan üste karo satırları (y). Tabanda durur, en üst
@@ -89,12 +94,22 @@ public static partial class GlimmerGrottoSetup
             movement.ApplyModifiedPropertiesWithoutUndo();
         });
 
+        // Part 6.3: Player ve Background layer'ları; Background satırı ve sütunu boş
+        if (!EnsureLayer(PlayerLayerIndex, "Player") || !EnsureLayer(BackgroundLayerIndex, "Background"))
+        {
+            return;
+        }
+        IgnoreAllCollisions(BackgroundLayerIndex);
+        EditPlayerPrefab(root => root.layer = PlayerLayerIndex);
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
         GameObject mainCamera = Find(scene, "Main Camera");
+        GameObject backgroundObject = Find(scene, "Background");
         var needed = new List<GameObject> { grid, player };
         needed.Add(mainCamera);
+        needed.Add(backgroundObject);
         if (needed.Any(go => go == null))
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
@@ -106,6 +121,8 @@ public static partial class GlimmerGrottoSetup
 
         BuildLadders(scene, grid.transform, ladderTile);   // Part 1
         CinemachineCamera follow = BuildFollowCamera(scene, mainCamera, player.transform);   // Part 5
+        PolygonCollider2D bounds = BuildCameraBounds(backgroundObject);   // Part 6
+        GetOrAdd<CinemachineConfiner2D>(follow.gameObject).BoundingShape2D = bounds;   // Add Extension
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -232,6 +249,57 @@ public static partial class GlimmerGrottoSetup
         composition.DeadZone.Size = new Vector2(0.2f, 0.2f);
         composer.Composition = composition;
         return camera;
+    }
+
+    // ---------------------------------------------------------------- Part 6
+
+    // Arka plan bölümün sınırıdır; kamera onun dışını göstermez.
+    static PolygonCollider2D BuildCameraBounds(GameObject backgroundObject)
+    {
+        int width = LevelMap.Max(row => row.Length);
+        int height = LevelMap.Length;
+        TrimTilemap(backgroundObject.GetComponent<Tilemap>(), new RectInt(LevelLeft, LevelBottom, width, height));
+        backgroundObject.layer = BackgroundLayerIndex;
+
+        var bounds = GetOrAdd<PolygonCollider2D>(backgroundObject);
+        float left = LevelLeft, right = LevelLeft + width, bottom = LevelBottom, top = LevelBottom + height;
+        bounds.pathCount = 1;
+        bounds.SetPath(0, new[]   // dört köşe; beşinci nokta alt kenarda kalabilir
+        {
+            new Vector2(left, top), new Vector2(left, bottom), new Vector2(0f, bottom),
+            new Vector2(right, bottom), new Vector2(right, top),
+        });
+        return bounds;
+    }
+
+    static void TrimTilemap(Tilemap map, RectInt keep)
+    {
+        map.CompressBounds();
+        BoundsInt b = map.cellBounds;
+        for (int x = b.xMin; x < b.xMax; x++)
+        {
+            for (int y = b.yMin; y < b.yMax; y++)
+            {
+                if (!keep.Contains(new Vector2Int(x, y)))
+                {
+                    map.SetTile(new Vector3Int(x, y, 0), null);
+                }
+            }
+        }
+        map.CompressBounds();
+    }
+
+    // Layer Collision Matrix: bu layer'ın satırı ve sütunu tamamen boş
+    static void IgnoreAllCollisions(int layer)
+    {
+        var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0]);
+        SerializedProperty matrix = settings.FindProperty("m_LayerCollisionMatrix");
+        for (int i = 0; i < matrix.arraySize; i++)
+        {
+            SerializedProperty row = matrix.GetArrayElementAtIndex(i);
+            row.uintValue = i == layer ? 0u : row.uintValue & ~(1u << layer);
+        }
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ---------------------------------------------------------------- yardımcılar
