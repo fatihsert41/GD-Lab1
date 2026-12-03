@@ -1,0 +1,261 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.U2D.Sprites;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+
+// ------------------------------------------------------------------
+// Glimmer Grotto - Lab 5 kurulum aracı (Glimmer Grotto, part 4)
+// Menü: Glimmer Grotto > 4. Lab 5'i kur   (önce Lab 2, 3 ve 4 kurulmuş olmalı)
+//   Part 1: Climbing tilemap'i (layer + sorting layer Climbing), merdiven karosu
+//           (MainPalette'te), dört noktalı fizik şekli, iki merdiven; Tilemap Collider 2D
+//           (Merge) + Composite Collider 2D (Is Trigger, Polygons) + statik Rigidbody 2D
+// Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
+// ------------------------------------------------------------------
+public static partial class GlimmerGrottoSetup
+{
+    const string LadderSheet = "SPA_Ladder";
+    const string ClimbingName = "Climbing";
+    const int ClimbingLayerIndex = 7;
+
+    // Merdivenler: sütun (x) ve alttan üste karo satırları (y). Tabanda durur, en üst
+    // karo yanındaki platformun üst karosuyla aynı hizada biter (kılavuzdaki ipucu).
+    static readonly (int x, int bottom, int top)[] Ladders =
+    {
+        (-21, -1, 6),   // başlangıcın solu: zeminden soldaki "####" platformuna, 8 karo
+        (21, 0, 8),     // sağ taraf: yükseltiden sağ üstteki "####" platformuna, 9 karo
+    };
+
+    // Merdiven sprite'ının fizik şekli (32 x 32 piksel; raylar 5-8 ve 23-26. sütunlarda).
+    // Noktalar sprite'ın ortasına göre piksel cinsinden: x = 7..25 -> -9..+9, y = 0..32 -> -16..+16.
+    // Üst üste karolar boşluksuz tek şekle birleşir.
+    static readonly Vector2[] LadderShape =
+    {
+        new Vector2(-9f, 16f), new Vector2(-9f, -16f), new Vector2(9f, -16f), new Vector2(9f, 16f),
+    };
+
+    [MenuItem("Glimmer Grotto/4. Lab 5'i kur", true)]
+    static bool CanSetupLab5() => !EditorApplication.isPlayingOrWillChangePlaymode;  // Play modunda menü gri
+
+    [MenuItem("Glimmer Grotto/4. Lab 5'i kur")]
+    public static void SetupLab5()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LevelScene) == null || prefab == null ||
+            prefab.GetComponent<PlayerMovement>() == null)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Önce menüdeki 1, 2 ve 3. adımları sırayla çalıştır (Lab 2, 3 ve 4).", "Tamam");
+            return;
+        }
+
+        // Part 1.1: Climbing layer'ı (kod için) ve sorting layer'ı (çizim için)
+        if (!EnsureLayer(GroundLayerIndex, GroundLayer) || !EnsureLayer(ClimbingLayerIndex, ClimbingName))
+        {
+            return;
+        }
+        if (!EnsureSortingLayerBefore(ClimbingName, PlayerSortingLayer))   // Platforms ile Player arasına
+        {
+            return;
+        }
+
+        // Part 1.2 + 1.3: merdiven karosu ve fizik şekli
+        Sprite ladderSprite = SetPhysicsShape(LadderSheet, LadderShape);
+        if (ladderSprite == null)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto", SpritesFolder + "/" + LadderSheet + ".png bulunamadı.", "Tamam");
+            return;
+        }
+        Tile ladderTile = MakeTile(ladderSprite);   // Assets/Tiles/SPA_Ladder.asset
+        AddToPalette(ladderTile, new Vector3Int(18, -3, 0));
+
+        Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
+        GameObject grid = Find(scene, "Tilemaps");
+        GameObject player = Find(scene, PlayerName);
+        var needed = new List<GameObject> { grid, player };
+        if (needed.Any(go => go == null))
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Sahnede beklenen nesneler bulunamadı (Tilemaps, " + PlayerName + ", Main Camera, Background). " +
+                "Önce Lab 2, 3 ve 4'ü kur.", "Tamam");
+            return;
+        }
+        RevertPlayerOverrides(player);   // sahnedeki Fatih prefab'ı izlesin
+
+        BuildLadders(scene, grid.transform, ladderTile);   // Part 1
+
+        MarkAllDirty(scene);
+        EditorSceneManager.MarkSceneDirty(scene);
+        bool saved = EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+
+        Selection.activeGameObject = Find(scene, ClimbingName);
+        if (saved)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Lab 5 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla. Fatih'in hemen solunda bir merdiven var." +
+                " Fatih onun önünden geçer, merdivene takılmaz (tırmanma kodu sonraki adımda)." +
+                "",
+                "Tamam");
+        }
+    }
+
+    // ---------------------------------------------------------------- Part 1
+
+    static void BuildLadders(Scene scene, Transform grid, Tile ladderTile)
+    {
+        Tilemap climbing = EnsureTilemap(scene, grid, ClimbingName, 3);   // sorting layer Climbing
+        climbing.gameObject.layer = ClimbingLayerIndex;
+        climbing.ClearAllTiles();
+        foreach (var ladder in Ladders)
+        {
+            for (int y = ladder.bottom; y <= ladder.top; y++)
+            {
+                climbing.SetTile(new Vector3Int(ladder.x, y, 0), ladderTile);
+            }
+        }
+
+        // Part 1.4: tek bir trigger
+        var tileCollider = GetOrAdd<TilemapCollider2D>(climbing.gameObject);
+        var composite = GetOrAdd<CompositeCollider2D>(climbing.gameObject);   // Rigidbody 2D'yi de ekler
+        var body = GetOrAdd<Rigidbody2D>(climbing.gameObject);
+        body.bodyType = RigidbodyType2D.Static;                               // merdiven düşmesin
+        tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;   // her merdiven tek şekil
+        composite.isTrigger = true;                                           // içinden geçilir, temas yine sayılır
+        composite.geometryType = CompositeCollider2D.GeometryType.Polygons;   // içi dolu: ortada da sayılır
+
+        // Işık yeni Climbing sorting layer'ını da aydınlatsın (yoksa merdiven siyah görünür)
+        LightAllSortingLayers(Find(scene, "Global Light 2D"));
+    }
+
+    // Sprite Editor > Custom Physics Shape ile aynı: tek sprite'a elle çizilmiş bir şekil.
+    static Sprite SetPhysicsShape(string file, Vector2[] points)
+    {
+        string path = SpritesFolder + "/" + file + ".png";
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            return null;
+        }
+        var factory = new SpriteDataProviderFactories();
+        factory.Init();
+        ISpriteEditorDataProvider provider = factory.GetSpriteEditorDataProviderFromObject(importer);
+        provider.InitSpriteEditorDataProvider();
+
+        var outlines = provider.GetDataProvider<ISpritePhysicsOutlineDataProvider>();
+        foreach (SpriteRect rect in provider.GetSpriteRects())
+        {
+            outlines.SetOutlines(rect.spriteID, new List<Vector2[]> { points });
+        }
+        provider.Apply();
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+    }
+
+    static void AddToPalette(TileBase tile, Vector3Int cell)
+    {
+        GameObject palette = AssetDatabase.LoadAssetAtPath<GameObject>(PalettePath);
+        Tilemap map = palette != null ? palette.GetComponentInChildren<Tilemap>() : null;
+        if (map == null)
+        {
+            Debug.LogWarning("MainPalette bulunamadı; karoyu palete elle sürükle.");
+            return;
+        }
+        map.SetTile(cell, tile);
+        EditorUtility.SetDirty(map);
+        PrefabUtility.SavePrefabAsset(palette);
+        if (!AssetDatabase.LoadAllAssetsAtPath(PalettePath).OfType<GridPalette>().Any())
+        {
+            // Tile Palette penceresi paleti bu ayar nesnesinden tanır
+            var settings = ScriptableObject.CreateInstance<GridPalette>();
+            settings.name = "Palette Settings";
+            settings.cellSizing = GridPalette.CellSizing.Automatic;
+            AssetDatabase.AddObjectToAsset(settings, palette);
+        }
+    }
+
+    // ---------------------------------------------------------------- yardımcılar
+
+    // Prefab'ın içini açar, değiştirir, kaydeder (Overrides > Apply All ile aynı sonuç).
+    static void EditPlayerPrefab(System.Action<GameObject> edit)
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+        try
+        {
+            edit(root);
+            PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    // Sahnedeki örnekte prefab'dan farklı kalmış ayarları geri alır (konum hariç).
+    static void RevertPlayerOverrides(GameObject player)
+    {
+        if (!PrefabUtility.IsPartOfPrefabInstance(player))
+        {
+            return;
+        }
+        var so = new SerializedObject(player);
+        PrefabUtility.RevertPropertyOverride(so.FindProperty("m_Layer"), InteractionMode.AutomatedAction);
+        foreach (Component component in player.GetComponents<Component>())
+        {
+            if (!(component is Transform) && PrefabUtility.IsPartOfPrefabInstance(component))
+            {
+                PrefabUtility.RevertObjectOverride(component, InteractionMode.AutomatedAction);
+            }
+        }
+    }
+
+    // Sorting layer'ı listede "before" katmanının hemen önüne ekler (yani onun arkasında çizilir).
+    static bool EnsureSortingLayerBefore(string name, string before)
+    {
+        if (!SortingLayer.layers.Any(l => l.name == name))
+        {
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            SerializedProperty layers = tagManager.FindProperty("m_SortingLayers");
+            int index = layers.arraySize;
+            for (int i = 0; i < layers.arraySize; i++)
+            {
+                if (layers.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue == before)
+                {
+                    index = i;
+                    break;
+                }
+            }
+            layers.InsertArrayElementAtIndex(index);   // "before" bir aşağı kayar
+            SerializedProperty layer = layers.GetArrayElementAtIndex(index);
+            layer.FindPropertyRelative("name").stringValue = name;
+            layer.FindPropertyRelative("uniqueID").intValue = StableId(name);   // benzersiz, sıfır olmayan kimlik
+            tagManager.ApplyModifiedPropertiesWithoutUndo();
+        }
+        if (SortingLayer.layers.Any(l => l.name == name))
+        {
+            return true;
+        }
+        EditorUtility.DisplayDialog("Glimmer Grotto",
+            name + " sorting layer'ı eklenemedi. Tags and Layers > Sorting Layers altında " + before +
+            " katmanının hemen üstüne '" + name + "' ekleyip aracı tekrar çalıştır.", "Tamam");
+        return false;
+    }
+
+    // Addan türeyen sabit bir sayı (FNV-1a): her bilgisayarda aynı kimlik
+    static int StableId(string name)
+    {
+        uint hash = 2166136261u;
+        foreach (char c in name)
+        {
+            hash = (hash ^ c) * 16777619u;
+        }
+        return (int)(hash | 1u);
+    }
+}
