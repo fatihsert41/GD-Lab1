@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D.Sprites;
@@ -14,6 +15,8 @@ using UnityEngine.Tilemaps;
 //           (MainPalette'te), dört noktalı fizik şekli, iki merdiven; Tilemap Collider 2D
 //           (Merge) + Composite Collider 2D (Is Trigger, Polygons) + statik Rigidbody 2D
 //   Part 2-4: PlayerMovement'ta Climb Speed 5 (kod Assets/Scripts/PlayerMovement.cs'te)
+//   Part 5: Main Camera'da Cinemachine Brain; Follow Camera (Orthographic Size 4.5,
+//           Tracking Target Fatih, Position Composer, Dead Zone 0.2 x 0.2, Damping 1)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -21,6 +24,7 @@ public static partial class GlimmerGrottoSetup
     const string LadderSheet = "SPA_Ladder";
     const string ClimbingName = "Climbing";
     const int ClimbingLayerIndex = 7;
+    const string FollowCameraName = "Follow Camera";
 
     // Merdivenler: sütun (x) ve alttan üste karo satırları (y). Tabanda durur, en üst
     // karo yanındaki platformun üst karosuyla aynı hizada biter (kılavuzdaki ipucu).
@@ -88,7 +92,9 @@ public static partial class GlimmerGrottoSetup
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
+        GameObject mainCamera = Find(scene, "Main Camera");
         var needed = new List<GameObject> { grid, player };
+        needed.Add(mainCamera);
         if (needed.Any(go => go == null))
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
@@ -99,6 +105,7 @@ public static partial class GlimmerGrottoSetup
         RevertPlayerOverrides(player);   // sahnedeki Fatih prefab'ı izlesin
 
         BuildLadders(scene, grid.transform, ladderTile);   // Part 1
+        CinemachineCamera follow = BuildFollowCamera(scene, mainCamera, player.transform);   // Part 5
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -111,6 +118,8 @@ public static partial class GlimmerGrottoSetup
             EditorUtility.DisplayDialog("Glimmer Grotto",
                 "Lab 5 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla. Fatih'in hemen solunda bir merdiven var." +
                 " W / S ile tırman; yarı yolda bırakınca olduğu yerde kalır." +
+                "\n\nKamera Fatih'i izler." +
+                " Game görünümünün en-boy oranını 16:9 yap." +
                 "",
                 "Tamam");
         }
@@ -188,6 +197,41 @@ public static partial class GlimmerGrottoSetup
             settings.cellSizing = GridPalette.CellSizing.Automatic;
             AssetDatabase.AddObjectToAsset(settings, palette);
         }
+    }
+
+    // ---------------------------------------------------------------- Part 5
+
+    static CinemachineCamera BuildFollowCamera(Scene scene, GameObject mainCamera, Transform target)
+    {
+        // Main Camera'yı artık Cinemachine Brain yönetir
+        var brain = GetOrAdd<CinemachineBrain>(mainCamera);
+        brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 2f);
+
+        // Eski kurulumu sil, yeniden kur
+        var old = new List<string> { FollowCameraName, "CinemachineCamera" };
+        foreach (GameObject go in scene.GetRootGameObjects().Where(g => old.Contains(g.name)).ToArray())
+        {
+            Object.DestroyImmediate(go);
+        }
+
+        var cameraObject = new GameObject(FollowCameraName);
+        SceneManager.MoveGameObjectToScene(cameraObject, scene);
+        cameraObject.transform.position = target.position + new Vector3(0f, 0f, -10f);
+
+        var camera = cameraObject.AddComponent<CinemachineCamera>();
+        LensSettings lens = LensSettings.Default;
+        lens.OrthographicSize = 4.5f;   // görünüşün yarı yüksekliği: 9 karo
+        camera.Lens = lens;
+        camera.Target.TrackingTarget = target;
+
+        var composer = cameraObject.AddComponent<CinemachinePositionComposer>();   // Position Control
+        composer.CameraDistance = 10f;
+        composer.Damping = Vector3.one;
+        ScreenComposerSettings composition = ScreenComposerSettings.Default;   // Screen Position (0, 0)
+        composition.DeadZone.Enabled = true;
+        composition.DeadZone.Size = new Vector2(0.2f, 0.2f);
+        composer.Composition = composition;
+        return camera;
     }
 
     // ---------------------------------------------------------------- yardımcılar
