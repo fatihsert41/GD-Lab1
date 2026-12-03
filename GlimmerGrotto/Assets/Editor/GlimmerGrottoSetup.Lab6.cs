@@ -207,6 +207,7 @@ public static partial class GlimmerGrottoSetup
             }
         }
         platforms.RefreshAllTiles();
+        RebuildTilemapColliders(platforms.gameObject);   // silinen kaya görünmez zemin olarak kalmasın
 
         // Kendi tilemap'i: kendi malzemesi ve kendi layer'ı; çizimde kayayla aynı sorting layer
         Tilemap bouncing = EnsureTilemap(scene, grid, BouncingName, 4, "Platforms");
@@ -223,6 +224,7 @@ public static partial class GlimmerGrottoSetup
         tileCollider.sharedMaterial = bouncy;
         var body = GetOrAdd<Rigidbody2D>(bouncing.gameObject);
         body.bodyType = RigidbodyType2D.Static;   // mantarlar düşmesin
+        RebuildTilemapColliders(bouncing.gameObject);
     }
 
     // ---------------------------------------------------------------- Part 3
