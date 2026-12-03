@@ -12,6 +12,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 1 | Part 1 | Mantar, Bouncing tilemap'i, çukur, Bouncy ve Slippery malzemeleri |
 | 2 | Part 2 | Ayaklar: ikinci collider; zıplama ve tırmanma ayaklara sorar |
 | 3 | Part 3 | Gloop: boş bir GameObject'ten düşman, animasyonu |
+| 4 | Part 4 | `EnemyMovement`, kenar sensörü, Enemy layer'ı |
 
 ## Neler yapıldı
 
@@ -28,6 +29,9 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 3 | **Gloop (Enemy)**: Sprite Renderer (`SPA_Enemy_Right_Red_0`, sorting layer **Enemy**), Rigidbody 2D **Kinematic**, yatay Capsule Collider 2D gövdesinde, Animator | Level1 |
 | 3 | `Gloop` klibi (kare 0–5, Loop Time) ve tek durumlu `Gloop` controller'ı | `Assets/Animations` |
 | 3 | Sorting layer **Enemy**, Climbing ile Player arasında | Tags and Layers |
+| 4 | `EnemyMovement`: Kinematic gövdeyi `linearVelocity` ile yürütür, `OnTriggerExit2D`'de döner, `FlipFacing` ile aynalanır; Move Speed **1** | `Assets/Scripts`, Gloop |
+| 4 | Kenar sensörü: ön kenarda ince dik **trigger Box Collider 2D**, ortadan zeminin içine | Gloop |
+| 4 | Layer **Enemy** (User Layer 11); matriste Enemy satırı ve sütunu yalnızca **Ground, Player, Enemy** | Physics 2D |
 
 Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6 karelik pembe damla),
 **player_purple_12** = `SPA_Player_Bronze_12` (sırtüstü, bacaklar havada), **mushroom.png** = `Mushroom.png`.
@@ -41,6 +45,7 @@ Kılavuzdaki adlar bu pakette şöyle: **enemy_pink** = `SPA_Enemy_Right_Red` (6
 | 8 | Player | Fatih |
 | 9 | Background | Background tilemap'i (hiçbir şeyle çarpışmaz) |
 | 10 | Bouncing | Bouncing tilemap'i |
+| 11 | Enemy | Gloop (yalnızca Ground, Player ve Enemy ile) |
 
 Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, **Enemy**, Player.
 
@@ -52,11 +57,13 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
    - Sağdaki merdivenin sağındaki **çukura** düş: mantarlar Fatih'i her seferinde biraz daha yükseğe atar; A/D ile çıkar.
    - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
    - Duvara yaslanıp **Space**'e bas: zıplamaz. Zeminde zıplar, merdivenler eskisi gibi çalışır.
-   - Soldaki merdivenle platforma çık: **Gloop** orada yerinde zıplar.
+   - Soldaki merdivenle platforma çık: **Gloop** platformda devriye gezer, kenarlarda döner, hep yürüdüğü yöne bakar.
 
 ## Tamamlama listesi
 
 - [x] Bouncing (layer Bouncing, sorting layer Platforms) fizik şekilli mantarlar taşır; Tilemap Collider 2D'de Bouncy (1.2); Fatih sekiyor
 - [x] Fatih'in kapsülünde ve ayaklarında Slippery (Friction 0): duvarlardan kayar
 - [x] Zıplama ve tırmanma ayaklarla: duvardan zıplama yok
+- [x] Gloop (Enemy) (layer Enemy, sorting layer Enemy, Kinematic) platformda devriye gezer, uçurumda ve duvarda döner, yürüdüğü yöne bakar
+- [x] Matriste Enemy satırı ve sütunu yalnızca Ground, Player ve Enemy; Background yine hiçbir şeyle çarpışmaz
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
