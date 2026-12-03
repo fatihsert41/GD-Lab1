@@ -52,7 +52,9 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **
 
 ## Deneme
 
-1. `git pull`, Unity'de projeyi aç, derlemenin bitmesini bekle (Console'da kırmızı hata olmamalı).
+1. **Unity kapalıyken** `git pull`, sonra Unity'de projeyi aç, derlemenin bitmesini bekle (Console'da kırmızı hata
+   olmamalı). Katmanlar ve sorting layer'lar `ProjectSettings/TagManager.asset`'te hazır gelir; Unity açıkken
+   değişen ayar dosyaları ancak editör yeniden açılınca okunur.
    Cinemachine ilk açılışta indirilir.
 1. Menüden **Glimmer Grotto → 4. Lab 5'i kur**.
 1. Game görünümünün üstündeki en-boy listesinden **16:9** seç.
