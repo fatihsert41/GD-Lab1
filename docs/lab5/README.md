@@ -4,6 +4,8 @@ Merdivenler, tırmanma, Cinemachine ve duruma göre değişen kamera. Proje: [`G
 
 Menü **Glimmer Grotto → 4. Lab 5'i kur** (önce 1, 2 ve 3. adımlar çalışmış olmalı). Araç aşama aşama büyür:
 her PR kılavuzun bir ya da birkaç bölümünü ekler, menü o ana kadar gelen her şeyi kurar.
+Cinemachine 3.1 paketi `Packages/manifest.json`'a eklendi; proje açılınca Unity onu kendisi indirir
+(Package Manager'da **Install**'a basmakla aynı sonuç).
 
 ## Aşamalar
 
@@ -11,6 +13,7 @@ her PR kılavuzun bir ya da birkaç bölümünü ekler, menü o ana kadar gelen 
 | ----- | ------- | ---------- |
 | 1 | Part 1 | Climbing tilemap'i, merdiven karosu ve fizik şekli, trigger collider |
 | 2 | Part 2–4 | `ClimbLadder`, merdivende yerçekimi yok, tırmanma animasyonu |
+| 3 | Part 5 | Cinemachine, Follow Camera |
 
 ## Neler yapıldı
 
@@ -23,6 +26,8 @@ her PR kılavuzun bir ya da birkaç bölümünü ekler, menü o ana kadar gelen 
 | 2 | `ClimbLadder()`: merdivendeyken y hızı = `moveInput.y × climbSpeed`, x'e dokunmaz; Climb Speed **5** | PlayerMovement |
 | 3 | `gravityScaleAtStart` (Start'ta Inspector'dan okunur); merdivende yerçekimi 0, çıkınca geri | PlayerMovement |
 | 4 | `IsClimbingHash`, `IsMovingVertically()`: tırmanma animasyonu yalnızca W/S basılıyken | PlayerMovement |
+| 5 | Cinemachine 3; Main Camera'da **Cinemachine Brain** | manifest, Level1 |
+| 5 | **Follow Camera**: Orthographic Size **4.5**, Tracking Target Fatih, Position Composer (Screen Position 0, 0; **Dead Zone** 0.2 × 0.2; Damping 1, 1, 1) | Level1 |
 
 Kılavuzdaki `ladder` sprite'ı bu paketteki **SPA_Ladder**'dır.
 
@@ -38,12 +43,18 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **
 ## Deneme
 
 1. `git pull`, Unity'de projeyi aç, derlemenin bitmesini bekle (Console'da kırmızı hata olmamalı).
+   Cinemachine ilk açılışta indirilir.
 1. Menüden **Glimmer Grotto → 4. Lab 5'i kur**.
+1. Game görünümünün üstündeki en-boy listesinden **16:9** seç.
 1. **Play**, Game'e tıkla:
    - Fatih'in hemen **solundaki merdivene** yürü: önünden geçer, merdivene takılmaz.
    - **W** ile tırman, **S** ile in. A/D merdivende de çalışır.
    - Yarı yolda bırak: Fatih olduğu yerde kalır (Inspector'da Gravity Scale 0). Merdivenden çıkınca tekrar 8 olur.
    - Tırmanırken Climbing animasyonu, merdivende dururken Idling oynar.
+   - Kamera Fatih'i yumuşakça izler; küçük adımlarda kıpırdamaz (Dead Zone).
+
+**Save During Play** bir Editor ayarıdır, depoya girmez: kamerayı Play'de ayarlayıp değerleri saklamak için
+herhangi bir Cinemachine Camera'da kutusunu bir kez işaretle.
 
 ## Tamamlama listesi
 
@@ -51,4 +62,5 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **
 - [x] W ve S Climb Speed 5 ile tırmandırır; merdivende A ve D çalışır; başka yerde W ve S bir şey yapmaz
 - [x] Merdivende durduğu yerde kalır; çıkınca Inspector'daki yerçekimi geri gelir
 - [x] Climbing yalnızca merdivende W ya da S basılıyken oynar
+- [x] Cinemachine 3 kurulu, Main Camera'da Cinemachine Brain
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
