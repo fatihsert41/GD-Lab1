@@ -12,6 +12,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | ----- | ------- | ---------- |
 | 1 | Part 1 | Dikenler: adil fizik şekli, Hazards tilemap'i ve layer'ı |
 | 2 | Part 2 | Ölümcül dokunuş: `dangerMask`, `body.IsTouchingLayers`, ölümcül su |
+| 3 | Part 3 | Gun (boş çocuk), yıldız, Bullet prefab'ı ve layer'ı |
 
 ## Neler yapıldı
 
@@ -25,6 +26,10 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 2 | `dangerMask = LayerMask.GetMask("Enemy", "Hazards")` (2¹¹ + 2¹² = 6144) | PlayerMovement |
 | 2 | `Die` artık **Rigidbody 2D**'ye sorar: `body.IsTouchingLayers(dangerMask)`: gövde de ayaklar da sayılır; `bodyCollider` alanı silindi | PlayerMovement |
 | 2 | **Water** tilemap'i layer **Hazards**'ta (sorting layer Water kaldı), **trigger** Tilemap Collider 2D, Rigidbody 2D Static: bütün su ölümcül | Level1 |
+| 3 | Fatih'in prefab'ında boş çocuk **Gun**: elinin hizasında, biraz önde (0.4, −0.2); Scene'de renkli elmas | prefab |
+| 3 | `star.png` (58 × 65, **100 PPU, Bilinear**: piksel sanatı değil) | `Assets/Sprites` |
+| 3 | **Bullet** prefab'ı: Sprite Renderer (star, sorting layer **Player**, Order in Layer **−1**), layer **Bullet** (13); sahnede örneği yok | `Assets/Prefabs` |
+| 3 | Matris: Bullet yalnızca **Ground** ve **Enemy** ile | Physics 2D |
 
 Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağıtılan bir dosya; bu depodaki, kılavuzdaki
 ölçülere göre (58 × 65, yumuşak kenarlı sarı yıldız) çizilmiş bir yer tutucudur. Hocanın dosyası varsa aynı adla
@@ -41,6 +46,7 @@ Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağ�
 | 10 | Bouncing | Bouncing |
 | 11 | Enemy | Gloop |
 | 12 | Hazards | Hazards ve Water |
+| 13 | Bullet | Bullet prefab'ı (yalnızca Ground ve Enemy ile) |
 
 Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, **Hazards**, Enemy, Player.
 
@@ -57,4 +63,5 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 - [x] Hazards (layer ve sorting layer Hazards) adil fizik şekilli dikenler, Tilemap Collider 2D ve statik Rigidbody 2D taşır
 - [x] Water layer Hazards'ta, trigger Tilemap Collider 2D'li; hâlâ sorting layer Water'da çizilir
 - [x] `Die` Rigidbody 2D'ye `dangerMask` (Enemy + Hazards) ile sorar: diken, su ve Gloop her yönden öldürür
+- [x] Matriste Background hiçbir şeyle, Enemy Ground/Player/Enemy/Bullet ile, Bullet yalnızca Ground ve Enemy ile çarpışır
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab'lar ve ayarları commit et
