@@ -1,0 +1,130 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+
+// ------------------------------------------------------------------
+// Glimmer Grotto - Lab 7 kurulum aracı (Glimmer Grotto, part 6)
+// Menü: Glimmer Grotto > 6. Lab 7'yi kur   (önce menüdeki 1-5. adımlar çalışmış olmalı)
+//   Part 1: Spikes sprite'ına adil fizik şekli (resmin biraz içinde), diken karosu (MainPalette'te);
+//           Hazards tilemap'i (layer Hazards 12, sorting layer Hazards), Tilemap Collider 2D +
+//           statik Rigidbody 2D; başlangıcın sağındaki çıkıntıda iki diken; matriste Hazards,
+//           Background ve Enemy ile çarpışmaz
+// Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
+// ------------------------------------------------------------------
+public static partial class GlimmerGrottoSetup
+{
+    const string SpikesSheet = "Spikes";            // kılavuzdaki spikes
+    const string HazardsName = "Hazards";
+    const int HazardsLayerIndex = 12;
+    const int BulletLayerIndex = 13;
+
+    // Dikenlerin fizik şekli: adil, cömert değil. Tabanda uçlardan ikişer piksel içeride, tepesi
+    // sivri uçların iki-üç piksel altında; tek şekil, iki dikenin arasına inmez.
+    // Piksel cinsinden, sprite'ın ortasına göre (32 x 32; dikenler 2-29. sütunlarda, uçları 15-16. satırda).
+    static readonly Vector2[] SpikesShape =
+    {
+        new Vector2(-12f, -16f), new Vector2(-6f, -3f), new Vector2(9f, -3f), new Vector2(12f, -16f),
+    };
+
+    // Dikenler: başlangıcın sağındaki alçak çıkıntının (x -13..-9, üstü y = -2) sağ ucunda.
+    // Fatih başlangıçtaki suyu zıplayıp çıkıntıya iner; devam etmek için dikenlerin üstünden atlar.
+    static readonly int[] SpikeColumns = { -10, -9 };
+    const int SpikeRow = -2;
+
+    [MenuItem("Glimmer Grotto/6. Lab 7'yi kur", true)]
+    static bool CanSetupLab7() => !EditorApplication.isPlayingOrWillChangePlaymode;  // Play modunda menü gri
+
+    [MenuItem("Glimmer Grotto/6. Lab 7'yi kur")]
+    public static void SetupLab7()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LevelScene) == null ||
+            AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) == null ||
+            LayerMask.NameToLayer("Enemy") != EnemyLayerIndex)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Önce menüdeki 1-5. adımları sırayla çalıştır (Lab 2-6).", "Tamam");
+            return;
+        }
+
+        // Part 1.1: diken sprite'ı (32 PPU, Point; Lab 2'de de böyleydi) ve adil fizik şekli
+        ImportSheet(new Sheet { file = SpikesSheet, multiple = false });
+        Sprite spikesSprite = SetPhysicsShape(SpikesSheet, SpikesShape);
+        if (spikesSprite == null)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto", SpritesFolder + "/" + SpikesSheet + ".png bulunamadı.", "Tamam");
+            return;
+        }
+        Tile spikesTile = MakeTile(spikesSprite);   // Assets/Tiles/Spikes.asset
+        AddToPalette(spikesTile, new Vector3Int(20, -3, 0));   // mantarın yanına
+
+        // Part 1.2: Hazards layer'ı ve sorting layer'ı (Climbing ile Enemy arasına)
+        if (!EnsureLayer(HazardsLayerIndex, HazardsName) || !EnsureSortingLayerBefore(HazardsName, EnemySortingLayer))
+        {
+            return;
+        }
+        // Yeni layer her şeyle çarpışır; Background (kamera sınırı), Enemy (Gloop'un sensörü) ve
+        // Bullet (yıldızlar) hariç.
+        SetLayerCollisions(HazardsLayerIndex, Enumerable.Range(0, 32)
+            .Where(i => i != BackgroundLayerIndex && i != EnemyLayerIndex && i != BulletLayerIndex).ToArray());
+
+        Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
+        GameObject grid = Find(scene, "Tilemaps");
+        GameObject player = Find(scene, PlayerName);
+        if (grid == null || player == null
+            )
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Sahnede beklenen nesneler bulunamadı (Tilemaps, Water, " + PlayerName + "). Önce Lab 2-6'yı kur.", "Tamam");
+            return;
+        }
+        RevertPlayerOverrides(player);   // sahnedeki Fatih prefab'ı izlesin (Gun ve alanlar dahil)
+
+        BuildHazards(scene, grid.transform, spikesTile);   // Part 1
+
+        MarkAllDirty(scene);
+        EditorSceneManager.MarkSceneDirty(scene);
+        bool saved = EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+
+        Selection.activeGameObject = Find(scene, HazardsName);
+        if (saved)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto",
+                "Lab 7 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla.\n" +
+                "Başlangıcın sağındaki çıkıntıda iki diken var: Fatih üstlerinde durabilir (ölümcül olmaları sonraki adımda)." +
+                "",
+                "Tamam");
+        }
+    }
+
+    // ---------------------------------------------------------------- Part 1
+
+    static void BuildHazards(Scene scene, Transform grid, Tile spikesTile)
+    {
+        Tilemap hazards = EnsureTilemap(scene, grid, HazardsName, 5);   // sorting layer Hazards
+        hazards.gameObject.layer = HazardsLayerIndex;
+        hazards.ClearAllTiles();
+        foreach (int x in SpikeColumns)
+        {
+            hazards.SetTile(new Vector3Int(x, SpikeRow, 0), spikesTile);
+        }
+
+        // Composite yok: dikenlerin üstünde kimse dikiş yerini fark edecek kadar yürümez
+        var tileCollider = GetOrAdd<TilemapCollider2D>(hazards.gameObject);
+        tileCollider.compositeOperation = Collider2D.CompositeOperation.None;
+        tileCollider.isTrigger = false;   // dikenler katı: üstlerine inilir, içlerine düşülmez
+        var body = GetOrAdd<Rigidbody2D>(hazards.gameObject);
+        body.bodyType = RigidbodyType2D.Static;   // dikenler düşmesin
+        RebuildTilemapColliders(hazards.gameObject);
+
+        // Işık yeni Hazards sorting layer'ını da aydınlatsın
+        LightAllSortingLayers(Find(scene, "Global Light 2D"));
+    }
+}
