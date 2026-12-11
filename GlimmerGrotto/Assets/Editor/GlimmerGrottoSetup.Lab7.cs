@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEditor;
+using UnityEditorInternal;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -20,6 +21,7 @@ using UnityEngine.Tilemaps;
 //   Part 4: PlayerMovement'ın Bullet ve Gun alanları prefab'da dolu (OnAttack kodda)
 //   Part 5: Bullet prefab'ında Rigidbody 2D (Dynamic, Gravity Scale 0, Continuous), Circle
 //           Collider 2D (Radius 0.2) ve Bullet script'i (Bullet Speed 20)
+//   Part 6: Enemy tag'i, Gloop (Enemy) bu tag'de (vuruş kodu Bullet.cs'te)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -30,6 +32,7 @@ public static partial class GlimmerGrottoSetup
     const int BulletLayerIndex = 13;
     const string StarSheet = "star";
     const string BulletPrefabPath = "Assets/Prefabs/Bullet.prefab";
+    const string EnemyTag = "Enemy";
 
     // Dikenlerin fizik şekli: adil, cömert değil. Tabanda uçlardan ikişer piksel içeride, tepesi
     // sivri uçların iki-üç piksel altında; tek şekil, iki dikenin arasına inmez.
@@ -112,10 +115,17 @@ public static partial class GlimmerGrottoSetup
             movement.ApplyModifiedPropertiesWithoutUndo();
         });
 
+        // Part 6.1: Enemy tag'i (layer'la aynı ad, ama başka iş: script'ler için bir etiket)
+        if (!InternalEditorUtility.tags.Contains(EnemyTag))
+        {
+            InternalEditorUtility.AddTag(EnemyTag);
+        }
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
         GameObject water = Find(scene, "Water");
+        GameObject gloop = Find(scene, EnemyName);
         if (grid == null || player == null
             || water == null
             )
@@ -128,6 +138,14 @@ public static partial class GlimmerGrottoSetup
 
         BuildHazards(scene, grid.transform, spikesTile);   // Part 1
         MakeWaterDeadly(water);   // Part 2.3
+        if (gloop != null)
+        {
+            gloop.tag = EnemyTag;   // Part 6.1
+        }
+        else
+        {
+            Debug.LogWarning(EnemyName + " sahnede yok. Önce 5. Lab 6'yı kur'u çalıştır, sonra bunu tekrar.");
+        }
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -142,6 +160,7 @@ public static partial class GlimmerGrottoSetup
                 "Başlangıcın sağındaki su ve çıkıntıdaki dikenler Gloop gibi öldürür; suyun üstünden zıpla." +
                 "\n\nSol tık ya da Enter: Fatih'in elinde bir yıldız belirir." +
                 " Yıldız Fatih'in baktığı yöne uçar, duvarda durur." +
+                " Gloop'u vurursan ikisi de yok olur; duvardaki yıldız bir saniye sonra kaybolur." +
                 "",
                 "Tamam");
         }
