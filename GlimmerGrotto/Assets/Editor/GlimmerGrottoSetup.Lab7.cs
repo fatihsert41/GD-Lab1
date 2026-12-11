@@ -12,6 +12,8 @@ using UnityEngine.Tilemaps;
 //           Hazards tilemap'i (layer Hazards 12, sorting layer Hazards), Tilemap Collider 2D +
 //           statik Rigidbody 2D; başlangıcın sağındaki çıkıntıda iki diken; matriste Hazards,
 //           Background ve Enemy ile çarpışmaz
+//   Part 2: Water tilemap'i layer Hazards'ta, trigger Tilemap Collider 2D + statik Rigidbody 2D
+//           (dangerMask ve Rigidbody2D.IsTouchingLayers kodda)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -77,7 +79,9 @@ public static partial class GlimmerGrottoSetup
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
+        GameObject water = Find(scene, "Water");
         if (grid == null || player == null
+            || water == null
             )
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
@@ -87,6 +91,7 @@ public static partial class GlimmerGrottoSetup
         RevertPlayerOverrides(player);   // sahnedeki Fatih prefab'ı izlesin (Gun ve alanlar dahil)
 
         BuildHazards(scene, grid.transform, spikesTile);   // Part 1
+        MakeWaterDeadly(water);   // Part 2.3
 
         MarkAllDirty(scene);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -98,7 +103,7 @@ public static partial class GlimmerGrottoSetup
         {
             EditorUtility.DisplayDialog("Glimmer Grotto",
                 "Lab 7 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla.\n" +
-                "Başlangıcın sağındaki çıkıntıda iki diken var: Fatih üstlerinde durabilir (ölümcül olmaları sonraki adımda)." +
+                "Başlangıcın sağındaki su ve çıkıntıdaki dikenler Gloop gibi öldürür; suyun üstünden zıpla." +
                 "",
                 "Tamam");
         }
@@ -126,5 +131,19 @@ public static partial class GlimmerGrottoSetup
 
         // Işık yeni Hazards sorting layer'ını da aydınlatsın
         LightAllSortingLayers(Find(scene, "Global Light 2D"));
+    }
+
+    // ---------------------------------------------------------------- Part 2
+
+    // Bütün su ölümcül: layer Hazards (Unity'nin kendi Water layer'ı değil), sorting layer Water kalır.
+    static void MakeWaterDeadly(GameObject water)
+    {
+        water.layer = HazardsLayerIndex;
+        var tileCollider = GetOrAdd<TilemapCollider2D>(water);
+        tileCollider.compositeOperation = Collider2D.CompositeOperation.None;
+        tileCollider.isTrigger = true;   // Fatih içine batar; temas yine sayılır
+        var body = GetOrAdd<Rigidbody2D>(water);
+        body.bodyType = RigidbodyType2D.Static;
+        RebuildTilemapColliders(water);
     }
 }
