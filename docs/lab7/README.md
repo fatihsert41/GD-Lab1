@@ -14,6 +14,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 2 | Part 2 | Ölümcül dokunuş: `dangerMask`, `body.IsTouchingLayers`, ölümcül su |
 | 3 | Part 3 | Gun (boş çocuk), yıldız, Bullet prefab'ı ve layer'ı |
 | 4 | Part 4 | Ateş: `OnAttack` ve `Instantiate` |
+| 5 | Part 5 | Uçan yıldızlar: yerçekimsiz Dynamic gövde, `Bullet.cs`, `FindAnyObjectByType` |
 
 ## Neler yapıldı
 
@@ -33,6 +34,8 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 3 | Matris: Bullet yalnızca **Ground** ve **Enemy** ile | Physics 2D |
 | 4 | `[SerializeField] GameObject bullet`, `[SerializeField] Transform gun`; `OnAttack`: `Instantiate(bullet, gun.position, transform.rotation)`; yakalanan Fatih ateş etmez | PlayerMovement |
 | 4 | Bullet ve Gun alanları **prefab'da** dolu (sahnedeki örnekte değil) | prefab |
+| 5 | Bullet prefab'ı: Rigidbody 2D **Dynamic**, **Gravity Scale 0**, **Continuous**; **Circle Collider 2D** Radius **0.2** | `Assets/Prefabs` |
+| 5 | `Bullet.cs`: Bullet Speed 20; `Start`'ta bir kez `FindAnyObjectByType<PlayerMovement>()`, `xSpeed = localScale.x × bulletSpeed`; `Update`'te `linearVelocity = (xSpeed, 0)` | `Assets/Scripts` |
 
 Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağıtılan bir dosya; bu depodaki, kılavuzdaki
 ölçülere göre (58 × 65, yumuşak kenarlı sarı yıldız) çizilmiş bir yer tutucudur. Hocanın dosyası varsa aynı adla
@@ -60,7 +63,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 1. **Play**, Game'e tıkla:
    - Başlangıcın hemen sağındaki **su** artık ölümcül: üstünden zıpla. Çıkıntıdaki **dikenlere** yandan değ ya da üstüne in: oyun biter.
    - Gloop'a yandan değ ya da sırtına in: yine biter.
-   - **Sol tık** ya da **Enter**: Fatih'in elinde bir yıldız belirir ve orada kalır; sola dönünce solunda belirir.
+   - **Sol tık** ya da **Enter**: yıldız Fatih'in baktığı yöne uçar, Fatih'in içinden geçer, duvarda durur.
 
 ## Tamamlama listesi
 
@@ -68,5 +71,6 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 - [x] Water layer Hazards'ta, trigger Tilemap Collider 2D'li; hâlâ sorting layer Water'da çizilir
 - [x] `Die` Rigidbody 2D'ye `dangerMask` (Enemy + Hazards) ile sorar: diken, su ve Gloop her yönden öldürür
 - [x] Fatih'in prefab'ında Gun; `OnAttack` var, Bullet ve Gun alanları prefab'da dolu
+- [x] Bullet prefab'ı (star, layer Bullet, sorting layer Player, Order −1): yerçekimsiz Dynamic Rigidbody 2D, 0.2 yarıçaplı Circle Collider 2D, Bullet script'i
 - [x] Matriste Background hiçbir şeyle, Enemy Ground/Player/Enemy/Bullet ile, Bullet yalnızca Ground ve Enemy ile çarpışır
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab'lar ve ayarları commit et
