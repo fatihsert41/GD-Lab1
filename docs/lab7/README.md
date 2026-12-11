@@ -11,6 +11,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | Aşama | Kılavuz | Ne eklendi |
 | ----- | ------- | ---------- |
 | 1 | Part 1 | Dikenler: adil fizik şekli, Hazards tilemap'i ve layer'ı |
+| 2 | Part 2 | Ölümcül dokunuş: `dangerMask`, `body.IsTouchingLayers`, ölümcül su |
 
 ## Neler yapıldı
 
@@ -21,6 +22,9 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 1 | **Hazards** tilemap'i: layer **Hazards** (User Layer 12), sorting layer **Hazards** (Climbing ile Enemy arası); Tilemap Collider 2D (composite yok), Rigidbody 2D **Static** | Level1 |
 | 1 | İki diken: başlangıcın sağındaki alçak çıkıntının sağ ucunda (x −10, −9) | Level1 |
 | 1 | Matris: Hazards × Background ve Hazards × Enemy boş | Physics 2D |
+| 2 | `dangerMask = LayerMask.GetMask("Enemy", "Hazards")` (2¹¹ + 2¹² = 6144) | PlayerMovement |
+| 2 | `Die` artık **Rigidbody 2D**'ye sorar: `body.IsTouchingLayers(dangerMask)`: gövde de ayaklar da sayılır; `bodyCollider` alanı silindi | PlayerMovement |
+| 2 | **Water** tilemap'i layer **Hazards**'ta (sorting layer Water kaldı), **trigger** Tilemap Collider 2D, Rigidbody 2D Static: bütün su ölümcül | Level1 |
 
 Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağıtılan bir dosya; bu depodaki, kılavuzdaki
 ölçülere göre (58 × 65, yumuşak kenarlı sarı yıldız) çizilmiş bir yer tutucudur. Hocanın dosyası varsa aynı adla
@@ -36,7 +40,7 @@ Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağ�
 | 9 | Background | Background (hiçbir şeyle çarpışmaz) |
 | 10 | Bouncing | Bouncing |
 | 11 | Enemy | Gloop |
-| 12 | Hazards | Hazards |
+| 12 | Hazards | Hazards ve Water |
 
 Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Climbing, **Hazards**, Enemy, Player.
 
@@ -45,9 +49,12 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 1. **Unity kapalıyken** `git pull`, sonra Unity'de projeyi aç, derlemenin bitmesini bekle.
 1. Menüden **Glimmer Grotto → 6. Lab 7'yi kur**.
 1. **Play**, Game'e tıkla:
-   - Başlangıcın sağındaki çıkıntıda iki diken: Fatih üstlerinde zarar görmeden durur (sonraki aşamada ölümcül).
+   - Başlangıcın hemen sağındaki **su** artık ölümcül: üstünden zıpla. Çıkıntıdaki **dikenlere** yandan değ ya da üstüne in: oyun biter.
+   - Gloop'a yandan değ ya da sırtına in: yine biter.
 
 ## Tamamlama listesi
 
 - [x] Hazards (layer ve sorting layer Hazards) adil fizik şekilli dikenler, Tilemap Collider 2D ve statik Rigidbody 2D taşır
+- [x] Water layer Hazards'ta, trigger Tilemap Collider 2D'li; hâlâ sorting layer Water'da çizilir
+- [x] `Die` Rigidbody 2D'ye `dangerMask` (Enemy + Hazards) ile sorar: diken, su ve Gloop her yönden öldürür
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab'lar ve ayarları commit et
