@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;   // InputValue lives in the Input System namespa
 
 // PlayerMovement: Fatih's controls. Runs left and right, turns to face the way he
 // runs, jumps, but only from the ground, and climbs ladders. Tells the Animator
-// when he runs and when he climbs. When an enemy touches him, he loses: no more
-// control, the dying pose, and a kick into the air.
+// when he runs and when he climbs. When an enemy or a hazard touches him, he loses:
+// no more control, the dying pose, and a kick into the air.
 // Needs a Player Input component on the same GameObject (Behavior: Send Messages),
 // which calls OnMove and OnJump when the Move and Jump actions happen.
 public class PlayerMovement : MonoBehaviour
@@ -23,23 +23,21 @@ public class PlayerMovement : MonoBehaviour
     Vector2 moveInput;               // the latest value of the Move action
     Rigidbody2D body;                // moves Fatih; gravity acts on it
     Animator animator;               // plays Idling, Running, Climbing or Dying
-    CapsuleCollider2D bodyCollider;  // Fatih's body: what he bumps into
     BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
     int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
     int climbingMask;                // the Climbing layer as a layer mask
-    int enemyMask;                   // the Enemy layer as a layer mask
+    int dangerMask;                  // the Enemy and Hazards layers together, as one layer mask
     float gravityScaleAtStart;       // Fatih's own Gravity Scale, from the Inspector
-    bool isAlive = true;             // false once an enemy has caught him
+    bool isAlive = true;             // false once an enemy or a hazard has caught him
 
     void Start()
     {
         body = GetComponent<Rigidbody2D>();         // look it up once and keep it
         animator = GetComponent<Animator>();
-        bodyCollider = GetComponent<CapsuleCollider2D>();
         feetCollider = GetComponent<BoxCollider2D>();   // his only Box Collider 2D
         groundMask = LayerMask.GetMask("Ground");   // look the layer up once
         climbingMask = LayerMask.GetMask("Climbing");
-        enemyMask = LayerMask.GetMask("Enemy");
+        dangerMask = LayerMask.GetMask("Enemy", "Hazards");   // two layers, one mask
         gravityScaleAtStart = body.gravityScale;    // before any ladder changes it
     }
 
@@ -50,7 +48,7 @@ public class PlayerMovement : MonoBehaviour
         Run();    // every frame
         FlipSprite();
         ClimbLadder();
-        Die();    // last: has an enemy touched him?
+        Die();    // last: has an enemy or a hazard touched him?
     }
 
     // Player Input sends this message when the Move value changes,
@@ -124,8 +122,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Die()
     {
-        // Body not touching anything on the Enemy layer? Then all is well.
-        if (!bodyCollider.IsTouchingLayers(enemyMask)) return;
+        // Is any of Fatih's colliders, body or feet, touching an enemy or a hazard?
+        // The Rigidbody 2D asks all of them at once. No? Then all is well.
+        if (!body.IsTouchingLayers(dangerMask)) return;
 
         isAlive = false;   // from now on Update, OnMove and OnJump stop at once
         animator.SetTrigger(DyingHash);              // Any State -> Dying
