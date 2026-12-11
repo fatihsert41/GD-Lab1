@@ -2,20 +2,17 @@ using UnityEngine;
 using UnityEngine.InputSystem;   // InputValue lives in the Input System namespace
 
 // PlayerMovement: Fatih's controls. Runs left and right, turns to face the way he
-// runs, jumps, but only from the ground, climbs ladders and fires stars. Tells the
-// Animator when he runs and when he climbs. When an enemy or a hazard touches him,
-// he loses: no more control, the dying pose, and a kick into the air.
+// runs, jumps, but only from the ground, and climbs ladders. Tells the Animator
+// when he runs and when he climbs. When an enemy touches him, he loses: no more
+// control, the dying pose, and a kick into the air.
 // Needs a Player Input component on the same GameObject (Behavior: Send Messages),
-// which calls OnMove, OnJump and OnAttack when the Move, Jump and Attack actions
-// happen.
+// which calls OnMove and OnJump when the Move and Jump actions happen.
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] float runSpeed = 10f;   // units per second at full input
     [SerializeField] float jumpSpeed = 25f;  // upward speed at take-off
     [SerializeField] float climbSpeed = 5f;  // units per second on a ladder
     [SerializeField] Vector2 deathKick = new Vector2(10f, 20f);   // his last velocity
-    [SerializeField] GameObject bullet;      // the Bullet prefab: what Fatih fires
-    [SerializeField] Transform gun;          // the Gun child: where the stars appear
 
     // The Animator finds parameters by number. We work out the numbers for the
     // parameter names once, so each name is typed in exactly one place.
@@ -26,21 +23,23 @@ public class PlayerMovement : MonoBehaviour
     Vector2 moveInput;               // the latest value of the Move action
     Rigidbody2D body;                // moves Fatih; gravity acts on it
     Animator animator;               // plays Idling, Running, Climbing or Dying
+    CapsuleCollider2D bodyCollider;  // Fatih's body: what he bumps into
     BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
     int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
     int climbingMask;                // the Climbing layer as a layer mask
-    int dangerMask;                  // the Enemy and Hazards layers together, as one layer mask
+    int enemyMask;                   // the Enemy layer as a layer mask
     float gravityScaleAtStart;       // Fatih's own Gravity Scale, from the Inspector
-    bool isAlive = true;             // false once an enemy or a hazard has caught him
+    bool isAlive = true;             // false once an enemy has caught him
 
     void Start()
     {
         body = GetComponent<Rigidbody2D>();         // look it up once and keep it
         animator = GetComponent<Animator>();
+        bodyCollider = GetComponent<CapsuleCollider2D>();
         feetCollider = GetComponent<BoxCollider2D>();   // his only Box Collider 2D
         groundMask = LayerMask.GetMask("Ground");   // look the layer up once
         climbingMask = LayerMask.GetMask("Climbing");
-        dangerMask = LayerMask.GetMask("Enemy", "Hazards");   // two layers, one mask
+        enemyMask = LayerMask.GetMask("Enemy");
         gravityScaleAtStart = body.gravityScale;    // before any ladder changes it
     }
 
@@ -51,7 +50,7 @@ public class PlayerMovement : MonoBehaviour
         Run();    // every frame
         FlipSprite();
         ClimbLadder();
-        Die();    // last: has an enemy or a hazard touched him?
+        Die();    // last: has an enemy touched him?
     }
 
     // Player Input sends this message when the Move value changes,
@@ -77,16 +76,6 @@ public class PlayerMovement : MonoBehaviour
             // Set the vertical speed to jumpSpeed; keep the horizontal speed.
             body.linearVelocity = new Vector2(body.linearVelocity.x, jumpSpeed);
         }
-    }
-
-    // Player Input sends this message when the Attack button is pressed:
-    // the left mouse button or Enter.
-    void OnAttack(InputValue value)
-    {
-        if (!isAlive) return;   // nor does he shoot
-
-        // A new copy of the Bullet prefab, at the gun, turned the way Fatih is.
-        Instantiate(bullet, gun.position, transform.rotation);
     }
 
     void Run()
@@ -135,11 +124,10 @@ public class PlayerMovement : MonoBehaviour
 
     void Die()
     {
-        // Is any of Fatih's colliders, body or feet, touching an enemy or a hazard?
-        // The Rigidbody 2D asks all of them at once. No? Then all is well.
-        if (!body.IsTouchingLayers(dangerMask)) return;
+        // Body not touching anything on the Enemy layer? Then all is well.
+        if (!bodyCollider.IsTouchingLayers(enemyMask)) return;
 
-        isAlive = false;   // now Update, OnMove, OnJump and OnAttack stop at once
+        isAlive = false;   // from now on Update, OnMove and OnJump stop at once
         animator.SetTrigger(DyingHash);              // Any State -> Dying
         body.gravityScale = gravityScaleAtStart;     // he may have died on a ladder
         body.linearVelocity = deathKick;             // up and away

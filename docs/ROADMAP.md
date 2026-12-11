@@ -56,7 +56,6 @@ QUIT (StartMenu'de) oyunu kapatır.
 - [x] **Lab 4 — Glimmer Grotto, part 3:** `PlayerMovement` (Player Input, koşma, yön çevirme, zıplama, Ground katmanı), menü **Glimmer Grotto → 3. Lab 4'ü kur**, [docs/lab4/README.md](lab4/README.md)
 - [x] **Lab 5 — Glimmer Grotto, part 4:** merdivenler (`ClimbLadder`), Cinemachine, Confiner 2D, State-Driven Camera, menü **Glimmer Grotto → 4. Lab 5'i kur**, [docs/lab5/README.md](lab5/README.md)
 - [x] **Lab 6 — Glimmer Grotto, part 5:** fizik malzemeleri (Bouncy, Slippery), ayak collider'ı, Gloop ve devriye (`EnemyMovement`), yakalanma ve ölüm tekmesi, menü **Glimmer Grotto → 5. Lab 6'yı kur**, [docs/lab6/README.md](lab6/README.md)
-- [x] **Lab 7 — Glimmer Grotto, part 6:** dikenler ve ölümcül su (`dangerMask`), Gun ve Bullet prefab'ı, `OnAttack`, uçan yıldızlar (`Bullet.cs`), Enemy tag'i ile vuruş, menü **Glimmer Grotto → 6. Lab 7'yi kur**, [docs/lab7/README.md](lab7/README.md)
 - [x] **Lecture 01 — Activity 1–2:** `FirstScene/` projesi (slayttaki örnek karakter, PrintToConsole), [docs/lecture01/README.md](lecture01/README.md)
 
 ## Bu labda öğrenilecek kavramlar
