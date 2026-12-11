@@ -18,6 +18,8 @@ using UnityEngine.Tilemaps;
 //           (sorting layer Player, Order in Layer -1, layer Bullet 13); matriste Bullet yalnızca
 //           Ground ve Enemy ile çarpışır
 //   Part 4: PlayerMovement'ın Bullet ve Gun alanları prefab'da dolu (OnAttack kodda)
+//   Part 5: Bullet prefab'ında Rigidbody 2D (Dynamic, Gravity Scale 0, Continuous), Circle
+//           Collider 2D (Radius 0.2) ve Bullet script'i (Bullet Speed 20)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -139,6 +141,7 @@ public static partial class GlimmerGrottoSetup
                 "Lab 7 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla.\n" +
                 "Başlangıcın sağındaki su ve çıkıntıdaki dikenler Gloop gibi öldürür; suyun üstünden zıpla." +
                 "\n\nSol tık ya da Enter: Fatih'in elinde bir yıldız belirir." +
+                " Yıldız Fatih'in baktığı yöne uçar, duvarda durur." +
                 "",
                 "Tamam");
         }
@@ -234,6 +237,19 @@ public static partial class GlimmerGrottoSetup
             renderer.sprite = star;
             renderer.sortingLayerName = PlayerSortingLayer;   // Fatih'le birlikte, her şeyin önünde
             renderer.sortingOrder = -1;                       // ama onun bir adım arkasında
+
+            // Part 5.1: yerçekimi olmayan Dynamic gövde; fizik onu duvarda durdursun
+            var body = go.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Dynamic;
+            body.gravityScale = 0f;                                            // dümdüz uçar
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;  // hızlı: ince duvarı atlamasın
+            var circle = go.AddComponent<CircleCollider2D>();
+            circle.radius = 0.2f;   // yıldızın göbeği, ışınların ucu değil
+
+            // Part 5.2: Bullet script'i (Bullet Speed 20)
+            var bullet = new SerializedObject(go.AddComponent<Bullet>());
+            bullet.FindProperty("bulletSpeed").floatValue = 20f;
+            bullet.ApplyModifiedPropertiesWithoutUndo();
             return PrefabUtility.SaveAsPrefabAsset(go, BulletPrefabPath);
         }
         finally
