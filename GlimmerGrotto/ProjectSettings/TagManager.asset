@@ -17,7 +17,7 @@ TagManager:
   - Background
   - Bouncing
   - Enemy
-  - 
+  - Hazards
   - 
   - 
   - 
@@ -52,6 +52,9 @@ TagManager:
     locked: 0
   - name: Climbing
     uniqueID: 4067903255
+    locked: 0
+  - name: Hazards
+    uniqueID: 3692660187
     locked: 0
   - name: Enemy
     uniqueID: 1004962635
