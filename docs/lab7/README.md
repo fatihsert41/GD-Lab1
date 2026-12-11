@@ -13,6 +13,7 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 1 | Part 1 | Dikenler: adil fizik şekli, Hazards tilemap'i ve layer'ı |
 | 2 | Part 2 | Ölümcül dokunuş: `dangerMask`, `body.IsTouchingLayers`, ölümcül su |
 | 3 | Part 3 | Gun (boş çocuk), yıldız, Bullet prefab'ı ve layer'ı |
+| 4 | Part 4 | Ateş: `OnAttack` ve `Instantiate` |
 
 ## Neler yapıldı
 
@@ -30,6 +31,8 @@ her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kura
 | 3 | `star.png` (58 × 65, **100 PPU, Bilinear**: piksel sanatı değil) | `Assets/Sprites` |
 | 3 | **Bullet** prefab'ı: Sprite Renderer (star, sorting layer **Player**, Order in Layer **−1**), layer **Bullet** (13); sahnede örneği yok | `Assets/Prefabs` |
 | 3 | Matris: Bullet yalnızca **Ground** ve **Enemy** ile | Physics 2D |
+| 4 | `[SerializeField] GameObject bullet`, `[SerializeField] Transform gun`; `OnAttack`: `Instantiate(bullet, gun.position, transform.rotation)`; yakalanan Fatih ateş etmez | PlayerMovement |
+| 4 | Bullet ve Gun alanları **prefab'da** dolu (sahnedeki örnekte değil) | prefab |
 
 Kılavuzdaki **spikes** bu paketteki `Spikes.png`'dir. **star.png** derste dağıtılan bir dosya; bu depodaki, kılavuzdaki
 ölçülere göre (58 × 65, yumuşak kenarlı sarı yıldız) çizilmiş bir yer tutucudur. Hocanın dosyası varsa aynı adla
@@ -57,11 +60,13 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 1. **Play**, Game'e tıkla:
    - Başlangıcın hemen sağındaki **su** artık ölümcül: üstünden zıpla. Çıkıntıdaki **dikenlere** yandan değ ya da üstüne in: oyun biter.
    - Gloop'a yandan değ ya da sırtına in: yine biter.
+   - **Sol tık** ya da **Enter**: Fatih'in elinde bir yıldız belirir ve orada kalır; sola dönünce solunda belirir.
 
 ## Tamamlama listesi
 
 - [x] Hazards (layer ve sorting layer Hazards) adil fizik şekilli dikenler, Tilemap Collider 2D ve statik Rigidbody 2D taşır
 - [x] Water layer Hazards'ta, trigger Tilemap Collider 2D'li; hâlâ sorting layer Water'da çizilir
 - [x] `Die` Rigidbody 2D'ye `dangerMask` (Enemy + Hazards) ile sorar: diken, su ve Gloop her yönden öldürür
+- [x] Fatih'in prefab'ında Gun; `OnAttack` var, Bullet ve Gun alanları prefab'da dolu
 - [x] Matriste Background hiçbir şeyle, Enemy Ground/Player/Enemy/Bullet ile, Bullet yalnızca Ground ve Enemy ile çarpışır
 - [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab'lar ve ayarları commit et
