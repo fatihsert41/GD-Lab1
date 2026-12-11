@@ -17,6 +17,7 @@ using UnityEngine.Tilemaps;
 //   Part 3: Fatih'in prefab'ında boş çocuk Gun; star.png (100 PPU, Bilinear); Bullet prefab'ı
 //           (sorting layer Player, Order in Layer -1, layer Bullet 13); matriste Bullet yalnızca
 //           Ground ve Enemy ile çarpışır
+//   Part 4: PlayerMovement'ın Bullet ve Gun alanları prefab'da dolu (OnAttack kodda)
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -100,6 +101,15 @@ public static partial class GlimmerGrottoSetup
         }
         GameObject bulletPrefab = BuildBulletPrefab(star);
 
+        // Part 4: alanlar prefab'da dolu, sahnedeki örnekte değil
+        EditPlayerPrefab(root =>
+        {
+            var movement = new SerializedObject(root.GetComponent<PlayerMovement>());
+            movement.FindProperty("bullet").objectReferenceValue = bulletPrefab;
+            movement.FindProperty("gun").objectReferenceValue = root.transform.Find("Gun");
+            movement.ApplyModifiedPropertiesWithoutUndo();
+        });
+
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
         GameObject player = Find(scene, PlayerName);
@@ -128,6 +138,7 @@ public static partial class GlimmerGrottoSetup
             EditorUtility.DisplayDialog("Glimmer Grotto",
                 "Lab 7 kuruldu.\n\nPlay'e bas ve Game görünümüne tıkla.\n" +
                 "Başlangıcın sağındaki su ve çıkıntıdaki dikenler Gloop gibi öldürür; suyun üstünden zıpla." +
+                "\n\nSol tık ya da Enter: Fatih'in elinde bir yıldız belirir." +
                 "",
                 "Tamam");
         }
