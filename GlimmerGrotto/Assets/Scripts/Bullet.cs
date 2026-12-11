@@ -1,7 +1,9 @@
 using UnityEngine;
 
 // Bullet: a star that Fatih fires. It flies straight ahead, the way Fatih faced
-// when he fired, at a steady speed.
+// when he fired, defeats the enemy it hits and sticks in a wall for a moment.
+// Needs a Dynamic Rigidbody 2D (Gravity Scale 0) and a Circle Collider 2D on the
+// same GameObject, which sits on the Bullet layer: it meets only Ground and Enemy.
 public class Bullet : MonoBehaviour
 {
     [SerializeField] float bulletSpeed = 20f;   // units per second
@@ -25,5 +27,19 @@ public class Bullet : MonoBehaviour
     {
         // Straight ahead at a steady speed, never up or down.
         body.linearVelocity = new Vector2(xSpeed, 0f);
+    }
+
+    // Unity sends this message when this collider starts touching another one.
+    // The Bullet layer meets only Ground and Enemy: this is a wall or an enemy.
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            Destroy(collision.gameObject);   // the enemy is gone,
+            Destroy(gameObject);             // and so is the star
+            return;
+        }
+
+        Destroy(gameObject, 1f);   // a wall: stick in it for a second, then go
     }
 }
