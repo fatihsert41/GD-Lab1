@@ -14,6 +14,9 @@ using UnityEngine.Tilemaps;
 //           Background ve Enemy ile çarpışmaz
 //   Part 2: Water tilemap'i layer Hazards'ta, trigger Tilemap Collider 2D + statik Rigidbody 2D
 //           (dangerMask ve Rigidbody2D.IsTouchingLayers kodda)
+//   Part 3: Fatih'in prefab'ında boş çocuk Gun; star.png (100 PPU, Bilinear); Bullet prefab'ı
+//           (sorting layer Player, Order in Layer -1, layer Bullet 13); matriste Bullet yalnızca
+//           Ground ve Enemy ile çarpışır
 // Birden çok kez çalıştırılabilir; var olanları yeniden kurar.
 // ------------------------------------------------------------------
 public static partial class GlimmerGrottoSetup
@@ -22,6 +25,8 @@ public static partial class GlimmerGrottoSetup
     const string HazardsName = "Hazards";
     const int HazardsLayerIndex = 12;
     const int BulletLayerIndex = 13;
+    const string StarSheet = "star";
+    const string BulletPrefabPath = "Assets/Prefabs/Bullet.prefab";
 
     // Dikenlerin fizik şekli: adil, cömert değil. Tabanda uçlardan ikişer piksel içeride, tepesi
     // sivri uçların iki-üç piksel altında; tek şekil, iki dikenin arasına inmez.
@@ -75,6 +80,25 @@ public static partial class GlimmerGrottoSetup
         // Bullet (yıldızlar) hariç.
         SetLayerCollisions(HazardsLayerIndex, Enumerable.Range(0, 32)
             .Where(i => i != BackgroundLayerIndex && i != EnemyLayerIndex && i != BulletLayerIndex).ToArray());
+
+        // Part 3.3: Bullet layer'ı; yalnızca Ground (duvarlar) ve Enemy (Gloop) ile çarpışır
+        if (!EnsureLayer(BulletLayerIndex, "Bullet"))
+        {
+            return;
+        }
+        SetLayerCollisions(BulletLayerIndex, GroundLayerIndex, EnemyLayerIndex);
+
+        // Part 3.1: Gun, Fatih'in elinde boş bir çocuk
+        EditPlayerPrefab(AddGun);
+
+        // Part 3.2 + 3.4: yıldız ve sahnede örneği olmayan Bullet prefab'ı
+        Sprite star = ImportStar();
+        if (star == null)
+        {
+            EditorUtility.DisplayDialog("Glimmer Grotto", SpritesFolder + "/" + StarSheet + ".png bulunamadı.", "Tamam");
+            return;
+        }
+        GameObject bulletPrefab = BuildBulletPrefab(star);
 
         Scene scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
         GameObject grid = Find(scene, "Tilemaps");
@@ -145,5 +169,65 @@ public static partial class GlimmerGrottoSetup
         var body = GetOrAdd<Rigidbody2D>(water);
         body.bodyType = RigidbodyType2D.Static;
         RebuildTilemapColliders(water);
+    }
+
+    // ---------------------------------------------------------------- Part 3
+
+    // Elinin hizasında, biraz önünde. Fatih'in çocuğu: Scale X = -1 olunca o da aynalanır, hep önde kalır.
+    static void AddGun(GameObject root)
+    {
+        Transform gun = root.transform.Find("Gun");
+        if (gun == null)
+        {
+            gun = new GameObject("Gun").transform;
+            gun.SetParent(root.transform, false);
+        }
+        gun.localPosition = new Vector3(0.4f, -0.2f, 0f);
+        gun.localRotation = Quaternion.identity;
+        gun.localScale = Vector3.one;
+
+        // Scene görünümünde renkli bir elmasla işaretli (boş bir GameObject zor görünür)
+        var icon = EditorGUIUtility.IconContent("sv_icon_dot3_pix16_gizmo").image as Texture2D;
+        if (icon != null)
+        {
+            EditorGUIUtility.SetIconForObject(gun.gameObject, icon);
+        }
+    }
+
+    // star.png piksel sanatı değil: varsayılan 100 PPU (yaklaşık 0,6 birim) ve Bilinear (yumuşak kenar)
+    static Sprite ImportStar()
+    {
+        string path = SpritesFolder + "/" + StarSheet + ".png";
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            return null;
+        }
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 100;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+    }
+
+    // Sahnede örneği olmayan bir şablon: kod her atışta onu kopyalar.
+    static GameObject BuildBulletPrefab(Sprite star)
+    {
+        var go = new GameObject("Bullet");
+        try
+        {
+            go.layer = BulletLayerIndex;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = star;
+            renderer.sortingLayerName = PlayerSortingLayer;   // Fatih'le birlikte, her şeyin önünde
+            renderer.sortingOrder = -1;                       // ama onun bir adım arkasında
+            return PrefabUtility.SaveAsPrefabAsset(go, BulletPrefabPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);   // sahnede örnek kalmasın
+        }
     }
 }
