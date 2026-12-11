@@ -2,17 +2,20 @@ using UnityEngine;
 using UnityEngine.InputSystem;   // InputValue lives in the Input System namespace
 
 // PlayerMovement: Fatih's controls. Runs left and right, turns to face the way he
-// runs, jumps, but only from the ground, and climbs ladders. Tells the Animator
-// when he runs and when he climbs. When an enemy or a hazard touches him, he loses:
-// no more control, the dying pose, and a kick into the air.
+// runs, jumps, but only from the ground, climbs ladders and fires stars. Tells the
+// Animator when he runs and when he climbs. When an enemy or a hazard touches him,
+// he loses: no more control, the dying pose, and a kick into the air.
 // Needs a Player Input component on the same GameObject (Behavior: Send Messages),
-// which calls OnMove and OnJump when the Move and Jump actions happen.
+// which calls OnMove, OnJump and OnAttack when the Move, Jump and Attack actions
+// happen.
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] float runSpeed = 10f;   // units per second at full input
     [SerializeField] float jumpSpeed = 25f;  // upward speed at take-off
     [SerializeField] float climbSpeed = 5f;  // units per second on a ladder
     [SerializeField] Vector2 deathKick = new Vector2(10f, 20f);   // his last velocity
+    [SerializeField] GameObject bullet;      // the Bullet prefab: what Fatih fires
+    [SerializeField] Transform gun;          // the Gun child: where the stars appear
 
     // The Animator finds parameters by number. We work out the numbers for the
     // parameter names once, so each name is typed in exactly one place.
@@ -76,6 +79,16 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // Player Input sends this message when the Attack button is pressed:
+    // the left mouse button or Enter.
+    void OnAttack(InputValue value)
+    {
+        if (!isAlive) return;   // nor does he shoot
+
+        // A new copy of the Bullet prefab, at the gun, turned the way Fatih is.
+        Instantiate(bullet, gun.position, transform.rotation);
+    }
+
     void Run()
     {
         // The input decides the horizontal speed; the vertical speed stays
@@ -126,7 +139,7 @@ public class PlayerMovement : MonoBehaviour
         // The Rigidbody 2D asks all of them at once. No? Then all is well.
         if (!body.IsTouchingLayers(dangerMask)) return;
 
-        isAlive = false;   // from now on Update, OnMove and OnJump stop at once
+        isAlive = false;   // now Update, OnMove, OnJump and OnAttack stop at once
         animator.SetTrigger(DyingHash);              // Any State -> Dying
         body.gravityScale = gravityScaleAtStart;     // he may have died on a ladder
         body.linearVelocity = deathKick;             // up and away
