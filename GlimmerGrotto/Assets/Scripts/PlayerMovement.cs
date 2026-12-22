@@ -27,7 +27,7 @@ public class PlayerMovement : MonoBehaviour
     Rigidbody2D body;                // moves Fatih; gravity acts on it
     Animator animator;               // plays Idling, Running, Climbing or Dying
     BoxCollider2D feetCollider;      // Fatih's feet: what he stands on
-    int groundMask;                  // the Ground layer as a layer mask (one bit per layer)
+    ContactFilter2D groundFilter;    // what counts as ground: the Ground layer, touched from above
     int climbingMask;                // the Climbing layer as a layer mask
     int dangerMask;                  // the Enemy and Hazards layers together, as one layer mask
     float gravityScaleAtStart;       // Fatih's own Gravity Scale, from the Inspector
@@ -38,7 +38,11 @@ public class PlayerMovement : MonoBehaviour
         body = GetComponent<Rigidbody2D>();         // look it up once and keep it
         animator = GetComponent<Animator>();
         feetCollider = GetComponent<BoxCollider2D>();   // his only Box Collider 2D
-        groundMask = LayerMask.GetMask("Ground");   // look the layer up once
+        // Ground is something of the Ground layer that pushes the feet up. A normal is
+        // the direction a surface pushes in: 90 degrees is straight up, a wall is 0 or
+        // 180. So the side or the corner of a platform is no ground: no wall jumps.
+        groundFilter.SetLayerMask(LayerMask.GetMask("Ground"));
+        groundFilter.SetNormalAngle(60f, 120f);
         climbingMask = LayerMask.GetMask("Climbing");
         dangerMask = LayerMask.GetMask("Enemy", "Hazards");   // two layers, one mask
         gravityScaleAtStart = body.gravityScale;    // before any ladder changes it
@@ -69,8 +73,8 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!isAlive) return;   // a caught explorer does not jump either
 
-        // Feet not on the Ground layer? Then leave the method: no jump.
-        if (!feetCollider.IsTouchingLayers(groundMask)) return;
+        // Feet not standing on ground? Then leave the method: no jump.
+        if (!feetCollider.IsTouching(groundFilter)) return;
 
         if (value.isPressed)
         {
