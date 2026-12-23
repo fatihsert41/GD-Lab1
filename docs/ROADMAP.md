@@ -59,6 +59,34 @@ QUIT (StartMenu'de) oyunu kapatır.
 - [x] **Lab 7 — Glimmer Grotto, part 6:** dikenler ve ölümcül su (`dangerMask`), Gun ve Bullet prefab'ı, `OnAttack`, uçan yıldızlar (`Bullet.cs`), Enemy tag'i ile vuruş, menü **Glimmer Grotto → 6. Lab 7'yi kur**, [docs/lab7/README.md](lab7/README.md)
 - [x] **Lecture 01 — Activity 1–2:** `FirstScene/` projesi (slayttaki örnek karakter, PrintToConsole), [docs/lecture01/README.md](lecture01/README.md)
 
+## Part 7, Part 8 ve Jam (teslim: 24 Aralık 2026, 17:00)
+
+Kaynak: `CENG462_LabGuide_GlimmerGrotto_Part7.pdf`, `Part8.pdf` ve `Glimmer Grotto Jam.pdf`.
+Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı haritalardan yeniden boyar).
+
+**Part 7: coin'ler ve level'lar** (22 Aralık)
+
+- [x] 1. Dönen coin (prefab, `Interactables` layer'ı, animasyon)
+- [x] 2. Coin toplama (`CoinPickup.cs`)
+- [ ] 3. Coin sesi (kod hazır; `coin_pickup.wav` ders sayfasından `Assets/Audio`'ya konacak, sonra menü tekrar çalıştırılacak)
+- [x] 4. Üç level (`Level1`, `Level2`, `Level3`)
+- [x] 5. Çıkış kapısı (`LevelExit.cs`, Scene List)
+
+**Part 8: oyunun hafızası** (22-23 Aralık)
+
+- [x] 6. Kapıda 1 saniye bekleme (coroutine), her level'a kapı, son level'dan başa dönüş
+- [x] 7. `GameSession`: level değişince silinmeyen nesne
+- [x] 8. 3 can ve ölünce yeniden başlama
+
+**Jam** (23-24 Aralık)
+
+- [ ] 9. Deck A ve Deck B kartları (öğrenci numarasının son iki hanesi)
+- [ ] 10. Sıfırdan yeni level (en az 3 oda, önce kâğıtta çizim)
+- [ ] 11. Tema: "The Cave Remembers"
+- [ ] 12. Baştan sona test, `README.pdf`, `Devlog.pdf`, zip ve teslim
+
+Her çalışma gününde en az bir commit ve Devlog için bir Unity ekran görüntüsü alınır. Sunum ve sözlü: 25 Aralık 2026.
+
 ## Bu labda öğrenilecek kavramlar
 
 | Kavram | Nerede | Kısaca |
