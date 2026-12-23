@@ -21,8 +21,8 @@ public class EnemyCharge : MonoBehaviour
 
     void Update()
     {
-        // Scale x is 1 while it faces right and -1 while it faces left.
-        Vector2 ahead = new Vector2(transform.localScale.x, 0f);
+        // Scale x is positive while it faces right and negative while it faces left.
+        Vector2 ahead = new Vector2(Mathf.Sign(transform.localScale.x), 0f);
 
         // A ray is an invisible line; the hit is the first thing on it. Rock in
         // between? Then the hit is the rock, and the Gloop does not see Fatih.

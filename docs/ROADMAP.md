@@ -62,13 +62,13 @@ QUIT (StartMenu'de) oyunu kapatır.
 ## Part 7, Part 8 ve Jam (teslim: 24 Aralık 2026, 17:00)
 
 Kaynak: `CENG462_LabGuide_GlimmerGrotto_Part7.pdf`, `Part8.pdf` ve `Glimmer Grotto Jam.pdf`.
-Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı haritalardan yeniden boyar).
+Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (dört level'ı haritalardan yeniden boyar).
 
 **Part 7: coin'ler ve level'lar** (22 Aralık)
 
 - [x] 1. Dönen coin (prefab, `Interactables` layer'ı, animasyon)
 - [x] 2. Coin toplama (`CoinPickup.cs`)
-- [ ] 3. Coin sesi (kod hazır; `coin_pickup.wav` ders sayfasından `Assets/Audio`'ya konacak, sonra menü tekrar çalıştırılacak)
+- [x] 3. Coin sesi (`Assets/Audio/coin_pickup.wav`, Fatih'in kendi kaydı)
 - [x] 4. Üç level (`Level1`, `Level2`, `Level3`)
 - [x] 5. Çıkış kapısı (`LevelExit.cs`, Scene List)
 
@@ -80,8 +80,8 @@ Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı
 
 **Jam** (23-24 Aralık)
 
-- [x] 9. Kartlar: Deck A 1 "Locked door" (Level2 ve Level3'ün kapısı), Deck B 3 "A second enemy" (Öfkeli Gloop)
-- [ ] 10. Sıfırdan yeni level (en az 3 oda, önce kâğıtta çizim)
+- [x] 9. Kartlar: Deck A 1 "Locked door" (dört level'ın kapısı), Deck B 3 "A second enemy" (Öfkeli Gloop: Level4'ün boss'u, 3 vuruşta ölür)
+- [x] 10. Sıfırdan yeni level: `Level4`, üç kat ve altı oda, önce kâğıtta çizildi
 - [x] 11. Tema "The Cave Remembers": `GameSession` toplanan coin'leri hatırlar, yerlerinde soluk bir iz kalır
 - [ ] 12. Baştan sona test, `README.pdf`, `Devlog.pdf`, zip ve teslim
 

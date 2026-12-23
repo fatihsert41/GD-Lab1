@@ -164,5 +164,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db1a93f1cc5bcee468405ba37735c0d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinPickup
-  coinPickupSFX: {fileID: 0}
+  coinPickupSFX: {fileID: 8300000, guid: c86dc0bcdd19813943a9106e637b9b74, type: 3}
   sfxVolume: 0.5
+  traceColor: {r: 1, g: 1, b: 1, a: 0.25}
