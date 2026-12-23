@@ -80,7 +80,7 @@ Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı
 
 **Jam** (23-24 Aralık)
 
-- [ ] 9. Deck A ve Deck B kartları (öğrenci numarasının son iki hanesi)
+- [x] 9. Kartlar: Deck A 1 "Locked door" (Level2 ve Level3'ün kapısı), Deck B 3 "A second enemy" (Öfkeli Gloop)
 - [ ] 10. Sıfırdan yeni level (en az 3 oda, önce kâğıtta çizim)
 - [ ] 11. Tema: "The Cave Remembers"
 - [ ] 12. Baştan sona test, `README.pdf`, `Devlog.pdf`, zip ve teslim

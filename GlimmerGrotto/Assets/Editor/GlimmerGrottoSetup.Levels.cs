@@ -7,11 +7,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 // ------------------------------------------------------------------
-// Glimmer Grotto - part 7 ve part 8 kurulumu: üç level
+// Glimmer Grotto - part 7, part 8 ve jam kartlarının kurulumu: üç level
 // Menü: Glimmer Grotto > 7. Part 7-8'i kur   (önce menüdeki 1-6. adımlar çalışmış olmalı)
 //   Part 7: Interactables layer'ı (14) ve sorting layer'ı, matriste yalnız Player; Coin ve
 //           Exit Door prefab'ları, Spinning klibi; Gloop prefab'ı; Fatih'in tag'i Player;
 //           Level1, Level2, Level3 ve Scene List
+//   Jam:    Level2 ve Level3'te kilitli kapı; Gloop'un varyantı olan Öfkeli Gloop
 //   Part 8: GameSession prefab'ı ve her level'da bir örneği; her level'da bir kapı
 // Birden çok kez çalıştırılabilir; üç level'ı aşağıdaki haritalardan yeniden boyar.
 // Dikkat: menüdeki 1-6. adımlardan biri sonradan çalıştırılırsa Level1'in eski haritası geri gelir.
@@ -24,11 +25,12 @@ public static partial class GlimmerGrottoSetup
     const string CoinPrefabPath = "Assets/Prefabs/Coin.prefab";
     const string DoorPrefabPath = "Assets/Prefabs/Exit Door.prefab";
     const string GloopPrefabPath = "Assets/Prefabs/Gloop (Enemy).prefab";
+    const string AngryGloopPrefabPath = "Assets/Prefabs/Angry Gloop (Enemy).prefab";
     const string SessionPrefabPath = "Assets/Prefabs/GameSession.prefab";
     const string CoinSoundPath = "Assets/Audio/coin_pickup.wav";   // derste dağıtılan ses
 
     // '#' kaya, 'w' su, 'H' merdiven, 'M' mantar, '^' diken, 'C' coin,
-    // 'P' Fatih, 'G' Gloop, 'D' kapının sol alt karosu, '.' boş.
+    // 'P' Fatih, 'G' Gloop, 'K' Öfkeli Gloop, 'D' kapının sol alt karosu, '.' boş.
     // Her harita 48 x 27 karo: kamera sınırı üç level'da da aynı kalır.
     // Ölçüler: Fatih yaklaşık 3,9 karo yükseğe ve 6 karo uzağa zıplar; boşluklar en çok 4 karo.
 
@@ -65,7 +67,7 @@ public static partial class GlimmerGrottoSetup
     };
 
     // Yüksekte başlar: dikenler -> aşağıdaki Gloop'lu rafa atla -> suyun üstünden sağdaki kapıya.
-    // Rafı kaçıran merdivenle geri çıkar; sol altta coin'li bir köşe var.
+    // Kapı kilitli: aşağıdaki Öfkeli Gloop da yenilmeli. Merdivenle geri çıkılır; sol altta coin'li bir köşe var.
     static readonly string[] Level2Map =
     {
         "################################################",   // y = 18
@@ -89,8 +91,8 @@ public static partial class GlimmerGrottoSetup
         "#.................H..................###########",   // y = 0
         "#.................H..................###########",   // y = -1
         "#.CCC.............H..................###########",   // y = -2
-        "######............H..................###########",   // y = -3
-        "######............H..................###########",   // y = -4
+        "######............H.........K........###########",   // y = -3
+        "######............H....##########....###########",   // y = -4
         "##################################...###########",   // y = -5
         "##################################www###########",   // y = -6
         "##################################www###########",   // y = -7
@@ -153,7 +155,13 @@ public static partial class GlimmerGrottoSetup
             return;
         }
         SetLayerCollisions(InteractablesLayerIndex, PlayerLayerIndex);
-        EditPlayerPrefab(root => root.tag = "Player");   // Part 7, 2.1
+        EditPlayerPrefab(root =>
+        {
+            root.tag = "Player";   // Part 7, 2.1
+            // Kıpırdamayan bir Rigidbody uyur ve OnTriggerStay2D mesajları kesilir. Fatih kilitli
+            // kapının önünde beklerken de kapı onu görsün diye hiç uyumaz.
+            root.GetComponent<Rigidbody2D>().sleepMode = RigidbodySleepMode2D.NeverSleep;
+        });
 
         // Prefab'lar: level'lar kopyalanmadan önce hazır olmalı (Part 7, 4.1)
         GameObject coin = BuildCoinPrefab();
@@ -174,6 +182,8 @@ public static partial class GlimmerGrottoSetup
             return;
         }
 
+        GameObject angryGloop = BuildAngryGloopPrefab(gloop);
+
         string[][] levels = { Level1Map, Level2Map, Level3Map };
         var list = new EditorBuildSettingsScene[levels.Length];
         for (int i = 0; i < levels.Length; i++)
@@ -185,7 +195,7 @@ public static partial class GlimmerGrottoSetup
                 scene = EditorSceneManager.OpenScene(LevelScene, OpenSceneMode.Single);
                 EditorSceneManager.SaveScene(scene, path);
             }
-            if (!PaintLevel(scene, levels[i], coin, door, gloop, session))
+            if (!PaintLevel(scene, levels[i], coin, door, gloop, angryGloop, session, i > 0))
             {
                 return;
             }
@@ -257,6 +267,31 @@ public static partial class GlimmerGrottoSetup
     static GameObject BuildSessionPrefab() =>
         SavePrefab("GameSession", SessionPrefabPath, go => go.AddComponent<GameSession>());
 
+    // Gloop'un örneği prefab olarak kaydedilince Prefab Variant olur: yalnız farkları tutar.
+    static GameObject BuildAngryGloopPrefab(GameObject gloop)
+    {
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(AngryGloopPrefabPath);
+        if (existing != null)
+        {
+            return existing;
+        }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(gloop);
+        try
+        {
+            go.name = "Angry Gloop (Enemy)";
+            go.GetComponent<SpriteRenderer>().color = new Color32(0x8C, 0x8C, 0xFF, 0xFF);   // mor
+            var movement = new SerializedObject(go.GetComponent<EnemyMovement>());
+            movement.FindProperty("moveSpeed").floatValue = 1.5f;   // Gloop: 1
+            movement.ApplyModifiedPropertiesWithoutUndo();
+            go.AddComponent<EnemyCharge>();
+            return PrefabUtility.SaveAsPrefabAsset(go, AngryGloopPrefabPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+        }
+    }
+
     static SpriteRenderer AddInteractable(GameObject go, Sprite sprite)
     {
         go.layer = InteractablesLayerIndex;
@@ -296,7 +331,8 @@ public static partial class GlimmerGrottoSetup
 
     // ---------------------------------------------------------------- bir level
 
-    static bool PaintLevel(Scene scene, string[] level, GameObject coin, GameObject door, GameObject gloop, GameObject session)
+    static bool PaintLevel(Scene scene, string[] level, GameObject coin, GameObject door, GameObject gloop,
+        GameObject angryGloop, GameObject session, bool lockedDoor)
     {
         string[] names = { "Platforms", "Water", ClimbingName, BouncingName, HazardsName };
         Tilemap[] maps = names.Select(n => Find(scene, n)).Select(g => g != null ? g.GetComponent<Tilemap>() : null).ToArray();
@@ -346,7 +382,13 @@ public static partial class GlimmerGrottoSetup
                     case 'C': Place(coin, scene, coins, centre); break;
                     case 'P': player.transform.position = centre; break;
                     case 'G': Place(gloop, scene, enemies, centre + new Vector3(0f, -0.015f, 0f)); break;
-                    case 'D': Place(door, scene, null, cell + new Vector3(1f, 1f, 0f)); break;   // 2 x 2 karo
+                    case 'K': Place(angryGloop, scene, enemies, centre + new Vector3(0f, -0.015f, 0f)); break;
+                    case 'D':   // 2 x 2 karo
+                        var exit = new SerializedObject(
+                            Place(door, scene, null, cell + new Vector3(1f, 1f, 0f)).GetComponent<LevelExit>());
+                        exit.FindProperty("needsGloopsGone").boolValue = lockedDoor;
+                        exit.ApplyModifiedPropertiesWithoutUndo();
+                        break;
                 }
             }
         }
@@ -369,11 +411,12 @@ public static partial class GlimmerGrottoSetup
         return go.transform;
     }
 
-    static void Place(GameObject prefab, Scene scene, Transform parent, Vector3 position)
+    static GameObject Place(GameObject prefab, Scene scene, Transform parent, Vector3 position)
     {
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         go.transform.SetParent(parent);
         go.transform.position = position;
+        return go;
     }
 
     static Tile LevelTile(string name) => AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "/" + name + ".asset");

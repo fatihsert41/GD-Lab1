@@ -7,6 +7,9 @@ public class EnemyMovement : MonoBehaviour
 {
     [SerializeField] float moveSpeed = 1f;   // units per second: + right, - left
 
+    // Another script on the enemy can make it faster for a while: 1 is its normal speed.
+    public float SpeedFactor { get; set; } = 1f;
+
     Rigidbody2D body;   // a Kinematic body: it moves only when we tell it to
 
     void Start()
@@ -18,7 +21,7 @@ public class EnemyMovement : MonoBehaviour
     void Update()
     {
         // The whole movement: sideways at moveSpeed, never up or down.
-        body.linearVelocity = new Vector2(moveSpeed, 0f);
+        body.linearVelocity = new Vector2(moveSpeed * SpeedFactor, 0f);
     }
 
     // Unity sends this message when a trigger contact of this GameObject ends.
