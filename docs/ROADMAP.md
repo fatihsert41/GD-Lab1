@@ -82,7 +82,7 @@ Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı
 
 - [x] 9. Kartlar: Deck A 1 "Locked door" (Level2 ve Level3'ün kapısı), Deck B 3 "A second enemy" (Öfkeli Gloop)
 - [ ] 10. Sıfırdan yeni level (en az 3 oda, önce kâğıtta çizim)
-- [ ] 11. Tema: "The Cave Remembers"
+- [x] 11. Tema "The Cave Remembers": `GameSession` toplanan coin'leri hatırlar, yerlerinde soluk bir iz kalır
 - [ ] 12. Baştan sona test, `README.pdf`, `Devlog.pdf`, zip ve teslim
 
 Her çalışma gününde en az bir commit ve Devlog için bir Unity ekran görüntüsü alınır. Sunum ve sözlü: 25 Aralık 2026.
