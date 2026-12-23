@@ -62,21 +62,21 @@ QUIT (StartMenu'de) oyunu kapatır.
 ## Part 7, Part 8 ve Jam (teslim: 24 Aralık 2026, 17:00)
 
 Kaynak: `CENG462_LabGuide_GlimmerGrotto_Part7.pdf`, `Part8.pdf` ve `Glimmer Grotto Jam.pdf`.
-Bu bölümde menü aracı yok: her şey Unity'de elle yapılır.
+Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (üç level'ı haritalardan yeniden boyar).
 
 **Part 7: coin'ler ve level'lar** (22 Aralık)
 
-- [ ] 1. Dönen coin (prefab, `Interactables` layer'ı, animasyon)
-- [ ] 2. Coin toplama (`CoinPickup.cs`)
-- [ ] 3. Coin sesi (`coin_pickup.wav`)
-- [ ] 4. Üç level (`Level1`, `Level2`, `Level3`)
-- [ ] 5. Çıkış kapısı (`LevelExit.cs`, Scene List)
+- [x] 1. Dönen coin (prefab, `Interactables` layer'ı, animasyon)
+- [x] 2. Coin toplama (`CoinPickup.cs`)
+- [ ] 3. Coin sesi (kod hazır; `coin_pickup.wav` ders sayfasından `Assets/Audio`'ya konacak, sonra menü tekrar çalıştırılacak)
+- [x] 4. Üç level (`Level1`, `Level2`, `Level3`)
+- [x] 5. Çıkış kapısı (`LevelExit.cs`, Scene List)
 
 **Part 8: oyunun hafızası** (22-23 Aralık)
 
-- [ ] 6. Kapıda 1 saniye bekleme (coroutine), her level'a kapı, son level'dan başa dönüş
-- [ ] 7. `GameSession`: level değişince silinmeyen nesne
-- [ ] 8. 3 can ve ölünce yeniden başlama
+- [x] 6. Kapıda 1 saniye bekleme (coroutine), her level'a kapı, son level'dan başa dönüş
+- [x] 7. `GameSession`: level değişince silinmeyen nesne
+- [x] 8. 3 can ve ölünce yeniden başlama
 
 **Jam** (23-24 Aralık)
 
