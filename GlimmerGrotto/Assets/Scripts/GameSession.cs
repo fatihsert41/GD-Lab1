@@ -1,9 +1,10 @@
 using System.Collections;            // IEnumerator lives in this namespace
+using System.Collections.Generic;    // HashSet lives in this namespace
 using UnityEngine;
 using UnityEngine.SceneManagement;   // SceneManager lives in this namespace
 
-// GameSession: what the game remembers from one level to the next: for now,
-// Fatih's lives. There is one GameSession in every level, but only one of them
+// GameSession: what the game remembers from one level to the next:
+// Fatih's lives and, for the jam theme "The Cave Remembers", the coins he took. There is one GameSession in every level, but only one of them
 // lives on: the first one keeps itself through every scene load, and each later
 // copy removes itself (a singleton). Put the GameSession prefab at the top level
 // of every level's Hierarchy.
@@ -11,6 +12,13 @@ public class GameSession : MonoBehaviour
 {
     [SerializeField] int playerLives = 3;     // lives at the start of a game
     [SerializeField] float deathDelay = 1f;   // seconds of falling before a reload
+
+    // The one GameSession that lives on. Other scripts reach it without a search, and
+    // never get the spare copy that is about to remove itself.
+    public static GameSession Instance { get; private set; }
+
+    // The names of all coins taken so far. A HashSet holds each name only once.
+    readonly HashSet<string> collectedCoins = new HashSet<string>();
 
     // Awake runs as soon as the object is created: before any Start.
     void Awake()
@@ -25,8 +33,20 @@ public class GameSession : MonoBehaviour
         }
         else
         {
+            Instance = this;
             DontDestroyOnLoad(gameObject);   // the first one: keep it when scenes load
         }
+    }
+
+    // CoinPickup calls these two: one to tell the cave, one to ask it.
+    public void RememberCoin(string coinId)
+    {
+        collectedCoins.Add(coinId);
+    }
+
+    public bool RemembersCoin(string coinId)
+    {
+        return collectedCoins.Contains(coinId);
     }
 
     // PlayerMovement calls this when Fatih is caught. Public, so that other
@@ -63,6 +83,6 @@ public class GameSession : MonoBehaviour
     void ResetGameSession()
     {
         SceneManager.LoadScene(0);   // the first scene in the Scene List: Level1
-        Destroy(gameObject);         // a fresh GameSession, in Level1, takes over
+        Destroy(gameObject);         // a fresh GameSession takes over: 3 lives, no coins
     }
 }
