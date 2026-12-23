@@ -147,6 +147,9 @@ public class PlayerMovement : MonoBehaviour
         animator.SetTrigger(DyingHash);              // Any State -> Dying
         body.gravityScale = gravityScaleAtStart;     // he may have died on a ladder
         body.linearVelocity = deathKick;             // up and away
+
+        // Lives and reloads are the GameSession's job. Find it, and tell it.
+        FindAnyObjectByType<GameSession>().ProcessPlayerDeath();
     }
 
     // One test, used by Run and FlipSprite. Mathf.Epsilon is the smallest
