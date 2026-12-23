@@ -2,8 +2,8 @@
 
 Tehlikeler, ölümcül su ve yıldız atmak. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 6'nın devamı).
 
-Menü **Glimmer Grotto → 6. Lab 7'yi kur** (önce 1-5. adımlar çalışmış olmalı). Araç aşama aşama büyür:
-her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kurar. Yeni layer'lar, sorting layer
+Sahne hazır: `Assets/Scenes/Level1` sahnesini aç, **Play**'e bas.
+Yeni layer'lar, sorting layer
 ve Enemy tag'i
 `ProjectSettings` dosyalarında hazır gelir: **Unity kapalıyken** `git pull` yap.
 
@@ -63,7 +63,6 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 ## Deneme
 
 1. **Unity kapalıyken** `git pull`, sonra Unity'de projeyi aç, derlemenin bitmesini bekle.
-1. Menüden **Glimmer Grotto → 6. Lab 7'yi kur**.
 1. **Play**, Game'e tıkla:
    - Başlangıcın hemen sağındaki **su** artık ölümcül: üstünden zıpla. Çıkıntıdaki **dikenlere** yandan değ ya da üstüne in: oyun biter.
    - Gloop'a yandan değ ya da sırtına in: yine biter.
@@ -78,7 +77,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 - [x] Bullet prefab'ı (star, layer Bullet, sorting layer Player, Order −1): yerçekimsiz Dynamic Rigidbody 2D, 0.2 yarıçaplı Circle Collider 2D, Bullet script'i
 - [x] Matriste Background hiçbir şeyle, Enemy Ground/Player/Enemy/Bullet ile, Bullet yalnızca Ground ve Enemy ile çarpışır
 - [x] Yıldızlar Fatih'in baktığı yöne uçar, Gloop'u ilk vuruşta yok eder, duvarda bir saniye kalır
-- [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab'lar ve ayarları commit et
+- [ ] Unity'de doğrulama: Play ile dene, sahne, prefab'lar ve ayarları commit et
 
 ## Yansıma soruları
 

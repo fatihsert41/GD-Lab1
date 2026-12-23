@@ -2,8 +2,7 @@
 
 Fizik malzemeleri, devriye gezen bir düşman ve yakalanma. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 5'in devamı).
 
-Menü **Glimmer Grotto → 5. Lab 6'yı kur** (önce 1-4. adımlar çalışmış olmalı). Araç aşama aşama büyür:
-her PR kılavuzun bir bölümünü ekler, menü o ana kadar gelen her şeyi kurar.
+Sahne hazır: `Assets/Scenes/Level1` sahnesini aç, **Play**'e bas.
 
 ## Aşamalar
 
@@ -57,7 +56,6 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 ## Deneme
 
 1. `git pull`, Unity'de projeyi aç, derlemenin bitmesini bekle (Console'da kırmızı hata olmamalı).
-1. Menüden **Glimmer Grotto → 5. Lab 6'yı kur**.
 1. **Play**, Game'e tıkla:
    - Sağdaki merdivenin sağındaki **çukura** düş: mantarlar Fatih'i her seferinde biraz daha yükseğe atar; A/D ile çıkar.
    - Bir duvara koşup tuşu basılı tut: Fatih yapışmaz, **kayar**.
@@ -73,7 +71,7 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, Cl
 - [x] Gloop (Enemy) (layer Enemy, sorting layer Enemy, Kinematic) platformda devriye gezer, uçurumda ve duvarda döner, yürüdüğü yöne bakar
 - [x] Matriste Enemy satırı ve sütunu yalnızca Ground, Player ve Enemy; Background yine hiçbir şeyle çarpışmaz
 - [x] Gloop Fatih'e değince kontroller durur (Space dahil), Fatih ölüm pozuna geçer ve tekme onu havaya atar
-- [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
+- [ ] Unity'de doğrulama: Play ile dene, sahne, prefab ve ayarları commit et
 
 ## Yansıma soruları
 

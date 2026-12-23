@@ -2,8 +2,7 @@
 
 Oyuncu girdisi, koşma, yön çevirme ve zıplama. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 3'ün devamı).
 
-Menü **Glimmer Grotto → 3. Lab 4'ü kur** (önce **1. Lab 2'yi kur** ve **2. Lab 3'ü kur** çalışmış olmalı).
-Lab 3 aracını sonradan yeniden çalıştırırsan Gravity Scale 1'e döner; o zaman bunu da tekrar çalıştır.
+Sahne hazır: `Assets/Scenes/Level1` sahnesini aç, **Play**'e bas.
 
 ## Neler yapıldı
 
@@ -33,7 +32,7 @@ Update ─▶ Run()        x hızı = moveInput.x × runSpeed, y hızı = fizikt
 
 ## Deneme
 
-1. Unity'de projeyi aç, derlemenin bitmesini bekle, menüden **Glimmer Grotto → 3. Lab 4'ü kur**.
+1. Unity'de projeyi aç, derlemenin bitmesini bekle.
 2. **Play**'e bas ve **Game görünümüne bir kez tıkla** (tuşlar ancak o zaman oyuna gider).
 3. **A / D** veya **oklar**: Fatih koşar, yüzü koştuğu yöne döner, bıraktığında o yöne bakmaya devam eder ve idle oynar.
 4. **W / S**: hiçbir şey olmaz. Kenardan koşup düşünce normal düşer ve iner.
@@ -49,7 +48,7 @@ Update ─▶ Run()        x hızı = moveInput.x × runSpeed, y hızı = fizikt
 - [x] Hareket ederken Running, dururken Idling
 - [x] Jump Speed 25, Gravity Scale 8 ile 3 karonun biraz üstüne zıplar; Collision Detection Continuous
 - [x] Platforms Ground katmanında; Fatih yalnızca ona dokunurken zıplar
-- [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahneyi ve prefab'ı commit et
+- [ ] Unity'de doğrulama: Play ile dene, sahneyi ve prefab'ı commit et
 
 ## Yansıma soruları
 

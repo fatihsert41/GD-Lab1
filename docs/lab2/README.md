@@ -60,7 +60,7 @@ Hepsi **Filter Mode: Point (no filter)**, **Compression: None**.
 
 ## Unity'de
 
-Menü **Glimmer Grotto → 1. Lab 2'yi kur** Part 1–6'yı uygular: içe aktarma ve kesim, `Assets/Tiles` karoları,
+Part 1–6 projede hazır: içe aktarma ve kesim, `Assets/Tiles` karoları,
 `MainPalette`, `Tilemaps › Background / Water / Platforms` (her biri kendi sorting layer'ında), `GrottoRuleTile`,
 yukarıdaki bölüm ve Platforms üzerinde `GroundPainter` (bileşenin ⋮ menüsü → **Paint Ground**, bölümün sağındaki
 boş alana boyar).
@@ -70,10 +70,10 @@ boş alana boyar).
 - **Bölüm** 48 × 27 karo (16:9). Kamera (orthographic size 13,5) tam olarak bu alanı gösterir. Haritanın kenarındaki
   kaya, görüş alanının 2 karo dışına uzar; böylece rule tile kenarlarda çimen ya da dış yüz çizmez.
 - **Işık:** Sahne şablonundaki *Global Light 2D* yalnızca *Default* katmanını aydınlatır. URP 2D'de ışık almayan
-  sprite siyah görünür; araç **Target Sorting Layers**'ı bütün katmanlara (All) çevirir.
+  sprite siyah görünür; bu yüzden **Target Sorting Layers** bütün katmanlara (All) ayarlı.
 - **Karo arası çizgiler:** Sheet'lerdeki 6 piksellik boşluklar şeffaf. Ekran ölçeği tam sayı değilken bir karo kenarı
   tam bir piksel merkezine denk gelirse Unity o boşluktan örnek alır ve ince siyah bir çizgi görünür (kılavuz Ek D).
-  Araç her tilemap'te **Orientation: Custom, Scale 1.002** kullanır: karolar komşularıyla piksel altı ölçüde örtüşür
+  Her tilemap'te **Orientation: Custom, Scale 1.002** var: karolar komşularıyla piksel altı ölçüde örtüşür
   (0,001 birim, 32 PPU'da 0,03 piksel), o piksel her iki karonun da içinde kalır ve çizgi oluşmaz. Kılavuzun
   önerdiği Sprite Atlas boşluğu yine şeffaf bırakabildiği için bu yol seçildi; ileride Pixel Perfect Camera gelince
   gerek kalmaz.

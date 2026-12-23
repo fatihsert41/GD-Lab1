@@ -2,7 +2,7 @@
 
 Sprite animasyonu, Animator Controller ve 2D çarpışma. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 2'nin devamı).
 
-Menü **Glimmer Grotto → 2. Lab 3'ü kur** (önce **1. Lab 2'yi kur** çalışmış olmalı).
+Sahne hazır: `Assets/Scenes/Level1` sahnesini aç, **Play**'e bas.
 
 ## Neler yapıldı
 
@@ -80,4 +80,4 @@ bir sınıra ya da basamağa takılır. Kapsülün altı yuvarlaktır; sınırla
 **6. Prefab override'larını uygulamayı unutsaydın 2. bölümde ne ters giderdi?**
 Collider, Rigidbody ve constraint yalnızca 1. bölümdeki örneğe eklenmiş olurdu; prefab varlığı bunları bilmezdi.
 2. bölüme prefab'dan konan yeni Fatih'in collider'ı ve gövdesi olmazdı: düşmez ya da zeminin içinden geçer.
-Bu araçta prefab, bütün bileşenler eklendikten sonra kaydedildiği için override kalmaz.
+Bu projede prefab, bütün bileşenler eklendikten sonra kaydedildiği için override kalmaz.

@@ -45,24 +45,23 @@ QUIT (StartMenu'de) oyunu kapatır.
 - [x] **Part 1** (PR #2): `StartMenu`, Canvas Scaler 1920×1080, StartButton right-middle, CodebreakerFatih left-bottom
 - [x] **Part 2** (PR #4): TMP yazılar, Color Tint renkleri, `CoreGame` ve `WinScreen` (font adımı atlandı)
 - [x] **Part 3–4** (PR #5): Scene List 0/1/2, `SceneNavigator`, tam döngü
-- [x] **Part 5–10** (`claude/kind-feynman-q8ym9h`): `Codebreaker.cs` son hali, `SceneNavigator.QuitGame`, kurulum aracı `Assets/Editor/CipherQuestSetup.cs` (CoreGame arayüzü, Gameplay + referanslar, On Click bağlantıları, QUIT, IntroText/WinText, kamera rengi, Player Settings, build)
+- [x] **Part 5–10** (`docs/kurulum`): `Codebreaker.cs` son hali, `SceneNavigator.QuitGame`, kurulum aracı `Assets/Editor/CipherQuestSetup.cs` (CoreGame arayüzü, Gameplay + referanslar, On Click bağlantıları, QUIT, IntroText/WinText, kamera rengi, Player Settings, build)
 - [ ] **Unity'de doğrulama:** menü **Cipher Quest → 1. Sahneleri kur**, Play ile tam tur, [Tablo 7 testleri](REFLECTION.md#test-planı-tablo-7), **2. Windows build al**, sahneleri commit
 - [x] **Wrap-up:** [REFLECTION.md](REFLECTION.md) (tamamlama listesi, test planı, 7 sorunun cevabı)
 
 ## Sonraki lab'lar
 
-- [x] **Lab 2 — Glimmer Grotto, part 1:** `GlimmerGrotto/` projesi, menü **Glimmer Grotto → 1. Lab 2'yi kur**, [docs/lab2/README.md](lab2/README.md)
-- [x] **Lab 3 — Glimmer Grotto, part 2:** menü **Glimmer Grotto → 2. Lab 3'ü kur**, [docs/lab3/README.md](lab3/README.md)
-- [x] **Lab 4 — Glimmer Grotto, part 3:** `PlayerMovement` (Player Input, koşma, yön çevirme, zıplama, Ground katmanı), menü **Glimmer Grotto → 3. Lab 4'ü kur**, [docs/lab4/README.md](lab4/README.md)
-- [x] **Lab 5 — Glimmer Grotto, part 4:** merdivenler (`ClimbLadder`), Cinemachine, Confiner 2D, State-Driven Camera, menü **Glimmer Grotto → 4. Lab 5'i kur**, [docs/lab5/README.md](lab5/README.md)
-- [x] **Lab 6 — Glimmer Grotto, part 5:** fizik malzemeleri (Bouncy, Slippery), ayak collider'ı, Gloop ve devriye (`EnemyMovement`), yakalanma ve ölüm tekmesi, menü **Glimmer Grotto → 5. Lab 6'yı kur**, [docs/lab6/README.md](lab6/README.md)
-- [x] **Lab 7 — Glimmer Grotto, part 6:** dikenler ve ölümcül su (`dangerMask`), Gun ve Bullet prefab'ı, `OnAttack`, uçan yıldızlar (`Bullet.cs`), Enemy tag'i ile vuruş, menü **Glimmer Grotto → 6. Lab 7'yi kur**, [docs/lab7/README.md](lab7/README.md)
+- [x] **Lab 2 — Glimmer Grotto, part 1:** `GlimmerGrotto/` projesi, [docs/lab2/README.md](lab2/README.md)
+- [x] **Lab 3 — Glimmer Grotto, part 2:** sprite animasyonu ve 2D çarpışma, [docs/lab3/README.md](lab3/README.md)
+- [x] **Lab 4 — Glimmer Grotto, part 3:** `PlayerMovement` (Player Input, koşma, yön çevirme, zıplama, Ground katmanı), [docs/lab4/README.md](lab4/README.md)
+- [x] **Lab 5 — Glimmer Grotto, part 4:** merdivenler (`ClimbLadder`), Cinemachine, Confiner 2D, State-Driven Camera, [docs/lab5/README.md](lab5/README.md)
+- [x] **Lab 6 — Glimmer Grotto, part 5:** fizik malzemeleri (Bouncy, Slippery), ayak collider'ı, Gloop ve devriye (`EnemyMovement`), yakalanma ve ölüm tekmesi, [docs/lab6/README.md](lab6/README.md)
+- [x] **Lab 7 — Glimmer Grotto, part 6:** dikenler ve ölümcül su (`dangerMask`), Gun ve Bullet prefab'ı, `OnAttack`, uçan yıldızlar (`Bullet.cs`), Enemy tag'i ile vuruş, [docs/lab7/README.md](lab7/README.md)
 - [x] **Lecture 01 — Activity 1–2:** `FirstScene/` projesi (slayttaki örnek karakter, PrintToConsole), [docs/lecture01/README.md](lecture01/README.md)
 
 ## Part 7, Part 8 ve Jam (teslim: 24 Aralık 2026, 17:00)
 
 Kaynak: `CENG462_LabGuide_GlimmerGrotto_Part7.pdf`, `Part8.pdf` ve `Glimmer Grotto Jam.pdf`.
-Part 7-8 kurulumu: menü **Glimmer Grotto → 7. Part 7-8'i kur** (dört level'ı haritalardan yeniden boyar).
 
 **Part 7: coin'ler ve level'lar** (22 Aralık)
 

@@ -2,8 +2,7 @@
 
 Merdivenler, tırmanma, Cinemachine ve duruma göre değişen kamera. Proje: [`GlimmerGrotto/`](../../GlimmerGrotto/) (Lab 4'ün devamı).
 
-Menü **Glimmer Grotto → 4. Lab 5'i kur** (önce 1, 2 ve 3. adımlar çalışmış olmalı). Araç aşama aşama büyür:
-her PR kılavuzun bir ya da birkaç bölümünü ekler, menü o ana kadar gelen her şeyi kurar.
+Sahne hazır: `Assets/Scenes/Level1` sahnesini aç, **Play**'e bas.
 Cinemachine 3.1 paketi `Packages/manifest.json`'a eklendi; proje açılınca Unity onu kendisi indirir
 (Package Manager'da **Install**'a basmakla aynı sonuç).
 
@@ -59,7 +58,6 @@ Sorting layer sırası (arkadan öne): Default, Background, Water, Platforms, **
    olmamalı). Katmanlar ve sorting layer'lar `ProjectSettings/TagManager.asset`'te hazır gelir; Unity açıkken
    değişen ayar dosyaları ancak editör yeniden açılınca okunur.
    Cinemachine ilk açılışta indirilir.
-1. Menüden **Glimmer Grotto → 4. Lab 5'i kur**.
 1. Game görünümünün üstündeki en-boy listesinden **16:9** seç.
 1. **Play**, Game'e tıkla:
    - Fatih'in hemen **solundaki merdivene** yürü: önünden geçer, merdivene takılmaz.
@@ -82,7 +80,7 @@ herhangi bir Cinemachine Camera'da kutusunu bir kez işaretle.
 - [x] Cinemachine 3 kurulu, Main Camera'da Cinemachine Brain
 - [x] Kamera, Background layer'ındaki ve hiçbir şeyle çarpışmayan Polygon Collider 2D'nin içinde kalır; Fatih Player layer'ında
 - [x] Run, Idle ve Ladder kameralı State-Driven Camera Fatih'i izler, animasyon durumuna göre geçer, CameraBlends'e göre karışır
-- [ ] Unity'de doğrulama: aracı çalıştır, Play ile dene, sahne, prefab ve ayarları commit et
+- [ ] Unity'de doğrulama: Play ile dene, sahne, prefab ve ayarları commit et
 
 ## Yansıma soruları
 
