@@ -520,7 +520,7 @@ public static partial class GlimmerGrottoSetup
             layers.InsertArrayElementAtIndex(index);   // "before" bir aşağı kayar
             SerializedProperty layer = layers.GetArrayElementAtIndex(index);
             layer.FindPropertyRelative("name").stringValue = name;
-            layer.FindPropertyRelative("uniqueID").intValue = StableId(name);   // benzersiz, sıfır olmayan kimlik
+            layer.FindPropertyRelative("uniqueID").longValue = (uint)StableId(name);   // benzersiz, sıfır olmayan kimlik
             tagManager.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
         }
