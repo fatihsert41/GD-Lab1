@@ -37,6 +37,9 @@ public class EnemyMovement : MonoBehaviour
     void FlipFacing()
     {
         // The sprite faces right at scale x = 1; -1 mirrors it, edge sensor and all.
-        transform.localScale = new Vector3(Mathf.Sign(moveSpeed), 1f, 1f);
+        // Only the sign changes: a bigger enemy keeps its size.
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Sign(moveSpeed) * Mathf.Abs(scale.x);
+        transform.localScale = scale;
     }
 }

@@ -35,8 +35,18 @@ public class Bullet : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Enemy"))
         {
-            Destroy(collision.gameObject);   // the enemy is gone,
-            Destroy(gameObject);             // and so is the star
+            // A tough enemy counts its hits itself; any other is gone at once.
+            EnemyHealth health = collision.gameObject.GetComponent<EnemyHealth>();
+            if (health != null)
+            {
+                health.TakeHit();
+            }
+            else
+            {
+                Destroy(collision.gameObject);
+            }
+
+            Destroy(gameObject);   // either way, the star is used up
             return;
         }
 
